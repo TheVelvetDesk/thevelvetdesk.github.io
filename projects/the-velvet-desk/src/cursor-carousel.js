@@ -82,6 +82,14 @@ export const setupCursorCarousel = () => {
     activeLayer = nextLayer;
   };
 
+  const updateTarget = (element) => {
+    if (!element) return;
+    const overControl = Boolean(element.closest('a, button, input, textarea, select, label'));
+    cursor.classList.toggle('is-over-control', overControl);
+    // Over reading text the V steps aside to a small point so words stay legible.
+    cursor.classList.toggle('is-over-text', !overControl && Boolean(element.closest('p, h1, h2, h3, li, figcaption, small, strong, blockquote')));
+  };
+
   window.addEventListener('pointermove', (event) => {
     targetX = event.clientX;
     targetY = event.clientY;
@@ -92,7 +100,13 @@ export const setupCursorCarousel = () => {
       velocityY = 0;
       cursor.classList.add('is-visible');
     }
-    cursor.classList.toggle('is-over-control', Boolean(event.target.closest('a, button, input, textarea, select, label')));
+    updateTarget(event.target);
+  }, { passive: true });
+
+  // Content moves under a resting pointer while scrolling, so re-check then too.
+  window.addEventListener('scroll', () => {
+    if (!cursor.classList.contains('is-visible')) return;
+    updateTarget(document.elementFromPoint(targetX, targetY));
   }, { passive: true });
 
   document.documentElement.addEventListener('mouseleave', () => cursor.classList.remove('is-visible'));

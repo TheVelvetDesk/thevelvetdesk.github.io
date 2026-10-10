@@ -5,6 +5,10 @@ The first project in the Flagship Site Builder studio: a motion-led website for 
 ## Experience
 
 - Scroll-controlled cinematic video entrance with reversible playback
+- Velvet curtain that parts onto section 02, then a pinned three-act Practice stage drawn in code: an opportunity map that sorts itself into a blueprint, a tangled operation that settles into one calm system, and the Flagship gallery lit by the visitor's cursor (Flagship copy, image, and caption unchanged)
+- Brushable WebGL velvet behind the Method statement (`src/velvet-brush.js`, lazy-loaded), and a gold thread that morphs through Listen, Frame, Make, and Compound
+- Inquiry written on a letter that folds into an envelope and is sealed with the V once the endpoint confirms receipt
+- Entrance film re-cut (1176×672, all-intra) to remove the generator watermark; poster regenerated to match
 - Staged editorial typography, cinematic imagery, and reduced-motion support
 - Editorial practice, method, inquiry form, and closing sections
 - Dedicated `/products/` directory: Market This Morning first, Ad Creative second. Only the digest links to a separate page for now.

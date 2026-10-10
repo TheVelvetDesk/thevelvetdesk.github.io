@@ -2,6 +2,8 @@ import './styles.css';
 import { setupMagneticControls, setupReveals, clamp } from '../../../toolkit/src/motion.js';
 import { setupCrowdFooter } from './crowd-footer.js';
 import { setupCursorCarousel } from './cursor-carousel.js';
+import { setupPracticeActs, setupCurtain } from './practice-acts.js';
+import { setupMethodThread } from './method-thread.js';
 
 document.documentElement.classList.add('js');
 
@@ -214,6 +216,19 @@ setupReveals();
 setupMagneticControls();
 setupCrowdFooter();
 setupCursorCarousel();
+setupCurtain();
+setupPracticeActs();
+setupMethodThread();
+// The velvet needs WebGL (three.js); fetch it only as the visitor approaches.
+const velvetStage = document.querySelector('[data-velvet]');
+if (velvetStage) {
+  const velvetLoader = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    velvetLoader.disconnect();
+    import('./velvet-brush.js').then(({ setupVelvetBrush }) => setupVelvetBrush());
+  }, { rootMargin: '150% 0px' });
+  velvetLoader.observe(velvetStage);
+}
 
 document.querySelectorAll('a[href^="#"]').forEach((link) => {
   link.addEventListener('click', (event) => {
@@ -224,10 +239,41 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
   });
 });
 
+// The inquiry is written on a letter. Once the desk confirms receipt, the
+// letter slips into its envelope and is sealed with the V.
+const letter = document.querySelector('[data-letter]');
+const letterAgain = document.querySelector('[data-letter-again]');
+const letterDate = document.querySelector('[data-letter-date]');
+if (letterDate) letterDate.textContent = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const sealLetter = async () => {
+  if (!letter) return;
+  if (reducedMotion.matches) {
+    letter.classList.add('is-folding', 'is-enveloped', 'is-sealed');
+  } else {
+    letter.classList.add('is-folding');
+    await wait(900);
+    letter.classList.add('is-enveloped');
+    await wait(750);
+    letter.classList.add('is-sealed');
+    await wait(650);
+  }
+  if (letterAgain) letterAgain.hidden = false;
+};
+
+letterAgain?.addEventListener('click', () => {
+  letter?.classList.remove('is-folding', 'is-enveloped', 'is-sealed');
+  letterAgain.hidden = true;
+  const status = document.querySelector('[data-contact-status]');
+  if (status) status.textContent = '';
+  document.querySelector('#contact-email')?.focus({ preventScroll: true });
+});
+
 const contactForm = document.querySelector('[data-contact-form]');
 contactForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const status = contactForm.querySelector('[data-contact-status]');
+  const status = document.querySelector('[data-contact-status]');
   const button = contactForm.querySelector('button[type="submit"]');
 
   if (!contactForm.checkValidity()) {
@@ -254,6 +300,8 @@ contactForm?.addEventListener('submit', async (event) => {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || 'Unable to send your message.');
     contactForm.reset();
+    if (status) status.textContent = '';
+    await sealLetter();
     if (status) status.textContent = 'Message sent. We’ll be in touch.';
   } catch (error) {
     if (status) status.textContent = error instanceof Error ? error.message : 'Unable to send your message. Please try again.';
