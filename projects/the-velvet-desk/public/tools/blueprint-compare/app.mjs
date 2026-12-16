@@ -114,3 +114,4 @@ if(location.hash.startsWith('#paid=')){
  $('return').hidden=false;channel?.postMessage({paid:session});
 }else session='';
 status('');lock(false);
+if(location.search==='?sample'&&!session)$('demo').click();
