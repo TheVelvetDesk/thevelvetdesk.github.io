@@ -101,10 +101,10 @@ function update(){
  const paper=$('paper');node('h1',paper,title);node('p',paper,(demo?'FICTIONAL EXAMPLE · ':'')+new Date().toLocaleDateString());const table=node('table',paper);
  for(const row of result.sheet){const tr=node('tr',table);for(const v of row)node('td',tr,Array.isArray(v)?v[1]:v)}
  node('p',paper,document.querySelector('article p').textContent);$('export').hidden=false;
- if(!demo)document.dispatchEvent(new Event('worksheet-ready'))
+ 
 }
 function changed(){demo=false;dirty=true;update()}
 $('inputs').oninput=changed;$('add').onclick=()=>{add();changed()};$('sample').onclick=()=>load(true);$('clear').onclick=()=>load(false);
 $('print').onclick=()=>{if(result)window.print()};
-$('save').onclick=()=>{if(!result)return;try{const blob=xlsx(result.sheet),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(demo?'example-':'')+location.pathname.split('/')[2]+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch{$('error').textContent='Could not build Excel. Use Print / PDF.'}};
+$('save').onclick=()=>{if(!result)return;try{const blob=xlsx(result.sheet);if(!demo)document.dispatchEvent(new Event('tool-result'));const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(demo?'example-':'')+location.pathname.split('/')[2]+'.xlsx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}catch{$('error').textContent='Could not build Excel. Use Print / PDF.'}};
 load(location.search==='?sample')

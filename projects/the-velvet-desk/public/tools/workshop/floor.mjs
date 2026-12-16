@@ -67,7 +67,7 @@ async function load(bytes,d){
  const ticket=++epoch,source=await openPdf(bytes);if(ticket!==epoch){source.destroy();return}
  doc=source;maps={};requireThat(doc.numPages<=200,'Choose a PDF with 200 pages or fewer.');
  $('page').replaceChildren(...Array.from({length:doc.numPages},(_,i)=>new Option('Page '+(i+1),i+1)));
- await select(1);$('studio').hidden=false;
+ await select(1);$('studio').hidden=false;if(!d)document.dispatchEvent(new Event('tool-read'));
  if(d){
   const p=(x,y)=>({x:x*2.4,y:y*2.4}),room=(x,y,w,h)=>[p(x,y),p(x+w,y),p(x+w,y+h),p(x,y+h)];
   maps[1]={line:[p(100,120),p(500,120)],length:20,scale:20/960,rooms:[{name:'Showroom',p:room(100,150,400,400)},{name:'Office',p:room(540,150,300,400)},{name:'Void',p:room(200,350,100,100),subtract:true}]};mode='room';render();$('checked').checked=true;

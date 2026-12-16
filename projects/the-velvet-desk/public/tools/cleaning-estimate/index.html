@@ -307,6 +307,6 @@ function render(){
 $('form').oninput=render;
 $('form').onsubmit=e=>e.preventDefault();
 $('reset').onclick=()=>{$('form').reset();render()};
-$('pdf').onclick=()=>{render();if(!$('pdf').disabled)window.print()};
+$('pdf').onclick=()=>{render();if(!$('pdf').disabled){document.dispatchEvent(new Event('tool-result'));window.print()}};
 render();
 </script></body></html>

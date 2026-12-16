@@ -66,12 +66,12 @@ async function run(demo){
   else{
    const [a,h]=await read($('a').files[0]),[b,j]=await read($('b').files[0]);
    if(h===j)throw Error('These files are identical. No alignment needed.');
-   A=a;B=b;key=await hash(new TextEncoder().encode(h+j));
+   document.dispatchEvent(new Event('tool-read'));A=a;B=b;key=await hash(new TextEncoder().encode(h+j));
   }
   const r=align(A,B);
   if(Math.abs(r.offset)<.002&&Math.abs(r.drift)<.002)throw Error('Already aligned within 2 ms. No purchase needed.');
   url=URL.createObjectURL(wav(A,B,r,'pair',true));$('player').src=url;
-  episode={A,B,r,key,demo};$('kind').textContent=demo?'Sample · synthetic tones':'Free alignment preview';
+  episode={A,B,r,key,demo};if(!demo)document.dispatchEvent(new Event('tool-result'));$('kind').textContent=demo?'Sample · synthetic tones':'Free alignment preview';
   $('delay').textContent=ms(r.offset);$('drift').textContent=ms(r.drift);
   $('detail').textContent=r.checks+' matching sections. Shared sound appears '+ms(Math.abs(r.offset))+(r.offset>0?' later':' earlier')+' in B at the start. '+(r.drift>0?'B falls further behind by ':'B shifts earlier by ')+ms(Math.abs(r.drift))+'.';
   $('confirm').hidden=demo||!!token;$('results').hidden=false;$('status').textContent='';options();$('results').scrollIntoView();

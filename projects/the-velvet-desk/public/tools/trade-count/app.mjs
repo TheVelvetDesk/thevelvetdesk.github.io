@@ -194,7 +194,7 @@ $('file').onchange=()=>task(async()=>{
  const file=$('file').files[0];if(!file)return;
  if(!demo&&groups.length&&!confirm('Replace the current plan? Save any needed exports before continuing.'))return;
  if(file.size>40*1024*1024)throw Error('Choose a PDF up to 40 MB.');
- await init(new Uint8Array(await file.arrayBuffer()),file.name,false);
+ await init(new Uint8Array(await file.arrayBuffer()),file.name,false);document.dispatchEvent(new Event('tool-read'));
 });
 $('clear').onclick=()=>{if(groups.length&&!confirm('Clear marks and the saved draft from this tab?'))return;reset();try{sessionStorage.removeItem(draft)}catch{}status('');lock(false)};
 $('load').onclick=()=>task(()=>start());
@@ -232,7 +232,7 @@ function offer(){
  button('Prepare Excel and PDF',()=>task(async()=>{
   const rev=version;status('Preparing marked sheets…');
   const kept=counted(groups),pdf=await marked(doc,kept,pages),xlsx=workbook(kept,pages);
-  if(version===rev){files={pdf,xlsx};offer()}
+  if(version===rev){files={pdf,xlsx};if(!demo)document.dispatchEvent(new Event('tool-result'));offer()}
  }));
 }
 async function verify(token,fromTab=false){

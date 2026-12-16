@@ -41,7 +41,7 @@ function downloads(box,files){
  for(const f of files)button(box,'Download '+f.name,()=>save(f),true);
 }
 export async function deliver(box,files,free){
- await check(files);if(!box.isConnected)return;
+ await check(files);if(!box.isConnected)return;if(!free||document.getElementById("stage")?.textContent==="Your preview")document.dispatchEvent(new Event('tool-result'));
  box.replaceChildren();say(box,'Ready · '+files.map(f=>f.name).join(' + '));
  if(free||!offer||(offer.once&&verified))return downloads(box,files);
  if(receipt&&!verified){say(box,'Verify your existing purchase above before continuing.');return}

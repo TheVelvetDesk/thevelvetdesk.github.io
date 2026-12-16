@@ -6,7 +6,7 @@
   fetch('https://market-this-morning-checkout.vercel.app/api/tool-activity',{method:'POST',body:tool+'/'+action,credentials:'omit',keepalive:true,referrerPolicy:'no-referrer'}).catch(()=>{});
  }
  count('view');
- addEventListener('input',e=>{if(e.isTrusted){count('use');if(e.target.type==='file'&&e.target.files?.length)count('inputFile')}},true);
+ addEventListener('input',e=>{if(e.isTrusted){count('use');}},true);
  addEventListener('click',e=>{
   if(!e.isTrusted)return;
   const el=e.target.closest?.('a,button');if(!el)return;
@@ -16,9 +16,6 @@
  },true);
  addEventListener('play',e=>{if(e.target.matches('video'))count('tour')},true);
  addEventListener('error',()=>count('error'));addEventListener('unhandledrejection',()=>count('error'));
- document.addEventListener('worksheet-ready',()=>count('result'));
- const panel=document.querySelector('#report,#results,#actions,#preview');
- if(panel)new MutationObserver(()=>{
-  if(sent.has('use')&&panel.getClientRects().length&&(panel.id!=='actions'||panel.querySelector('button,a')))count('result')
- }).observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+ document.addEventListener('tool-read',()=>count('inputFile'));
+ document.addEventListener('tool-result',()=>count('result'));
 })();

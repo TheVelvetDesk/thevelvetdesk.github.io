@@ -27,7 +27,7 @@ init({
     if(/\.xlsx$/i.test(f.name)){
      const sheets=await readAuditWorkbook(await f.arrayBuffer());requireThat(sheets.length===1,'Save the payments sheet as its own workbook.');rows=sheets[0].rows;
     }else rows=AuditImport.parse(await f.text());
-    if(f!==$('upload').files[0])return;importRows(rows);edited();
+    if(f!==$('upload').files[0])return;importRows(rows);document.dispatchEvent(new Event('tool-read'));edited();
    }catch(e){error(e)}
   };
   if(d){importRows(demo);$('review').checked=true}

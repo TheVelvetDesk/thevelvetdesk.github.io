@@ -36,7 +36,7 @@ inputs.forEach((input,i)=>input.onchange=async()=>{
  const v=generation[i];
  try{
   if(file.size>40*1024*1024)throw Error('Choose a PDF up to 40 MB.');
-  await load(i,new Uint8Array(await file.arrayBuffer()),v);
+  await load(i,new Uint8Array(await file.arrayBuffer()),v);document.dispatchEvent(new Event('tool-read'));
  }catch(e){status('Could not open this PDF. Use an unlocked PDF up to 40 MB. '+e.message)}
  lock(working);
 });
@@ -96,7 +96,7 @@ async function run(){
   $('sheet').textContent=item.preview?.tag||'No visible change areas found';
   $('note').textContent='No purchase needed. Verify small details manually.';
   if(item.preview){$('view').append(item.preview.canvas);offer(item)}
-  status('');$('results').hidden=false;$('results').focus({preventScroll:true});$('results').scrollIntoView();
+  status('');$('results').hidden=false;if(!demo)document.dispatchEvent(new Event('tool-result'));$('results').focus({preventScroll:true});$('results').scrollIntoView();
  }catch(e){status(e.message);$('status').scrollIntoView({block:'center'})}
  finally{lock(false)}
 }

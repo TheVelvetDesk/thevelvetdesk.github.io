@@ -64,7 +64,7 @@ init({
   button($('read'),'Read PDF',async b=>{
    const f=$('pdf').files[0];if(!f)throw Error('Choose a PDF first.');
    const ticket=++version;$('table').replaceChildren();$('review').checked=false;edited();b.textContent='Reading…';
-   try{const lines=await extract(f);if(ticket===version){populate(lines);edited()}}finally{b.textContent='Read PDF'}
+   try{const lines=await extract(f);if(ticket===version){populate(lines);document.dispatchEvent(new Event('tool-read'));edited()}}finally{b.textContent='Read PDF'}
   },true);
   button($('read'),'Sample PDF',async()=>save(await samplePdf()));
   button($('plus'),'+ Transaction',()=>{add([]);$('review').checked=false;edited()});

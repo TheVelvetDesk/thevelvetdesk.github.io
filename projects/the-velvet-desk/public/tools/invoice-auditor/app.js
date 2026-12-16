@@ -42,7 +42,7 @@ for(const type in names){
   try{
    if(f.size>12000000)throw Error('Use a file under 12 MB.');
    const sheets=/\.xlsx$/i.test(f.name)?await readAuditWorkbook(await f.arrayBuffer()):[{name:type,rows:AuditImport.parse(await f.text())}];
-   if(f!==$(type).files[0])return;
+   if(f!==$(type).files[0])return;document.dispatchEvent(new Event('tool-read'));
    map(type,sheets,Math.max(0,sheets.findIndex(s=>({orders:/order|^po/i,bills:/bill|invoic/i,receipts:/rece/i})[type].test(s.name))));
   }catch(e){notice(names[type]+' — '+e.message)}
  };
@@ -68,7 +68,7 @@ async function request(action='preview'){
   const data=await response.json();
   if(!response.ok)throw Error(data.error||'Unable to verify. Please retry.');
   notice();account(data);
-  if(current){render(data,current.labels,false);if(session&&action==='preview')$('account').scrollIntoView()}
+  if(current){render(data,current.labels,false);document.dispatchEvent(new Event('tool-result'));if(session&&action==='preview')$('account').scrollIntoView()}
   else if(action==='cancel')notice('Renewal stopped. Access continues until the date above.');
  }catch(e){notice((e.name==='Error'?e.message:'Service unavailable. Retry shortly.')+(session?' Keep your private link. Do not pay again.':''))}
  finally{busy=false;document.querySelectorAll('button,input,select').forEach(e=>e.disabled=false)}
