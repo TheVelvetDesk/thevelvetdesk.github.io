@@ -108,7 +108,7 @@ init({
   for(const k of ['scale','room','cutout'])button($('tools'),k==='scale'?'Recalibrate':k==='room'?'Room':'Cutout',()=>{requireThat(k==='scale'||maps[n].scale,'Set a scale first.');mode=k;points=[];render()});
   $('plan').onclick=e=>{
    if(mode==='scale'&&points.length>=2)return;
-   const r=e.target.getBoundingClientRect();points.push({x:(e.clientX-r.left)*src.width/r.width,y:(e.clientY-r.top)*src.height/r.height});render();
+   const r=e.target.getBoundingClientRect();points.push({x:(e.clientX-r.left)*src.width/r.width,y:(e.clientY-r.top)*src.width/r.width});render();
   };
   $('finish').onclick=()=>{try{finish()}catch(e){error(e)}};
   $('undo').onclick=()=>{points.pop();render()};
@@ -125,7 +125,7 @@ init({
   const total=rows.reduce((s,r)=>s+r[3],0),waste=number('waste','waste',0,100),box=number('box','box coverage',.01,1e6,4),cost=cents('cost','box price');
   const gross=total*(1+waste/100),boxes=Math.ceil(gross/box-1e-9);
   requireThat(total>0&&boxes<1e7&&Number.isSafeInteger(boxes*cost),'Verify scale and box dimensions.');
-  return {html:metric(round(total)+' ft²','Net floor area',[['With waste',round(gross)+' ft²'],['Boxes',boxes],['Materials',money(boxes*cost)]],points.length||mode==='scale'?'Finish the current selection.':'Check the scale and outlines before exporting.'),
+  return {html:metric(round(total)+' ft²','Net floor area',[['With waste',round(gross)+' ft²'],['Boxes',boxes],['Materials',cost?money(boxes*cost):'Enter box price']],points.length||mode==='scale'?'Finish the current selection.':'Check the scale and outlines before exporting.'),
   files:!points.length&&mode!=='scale'&&$('checked').checked?async()=>[await marked(pages),excel('floor-order',[['PDF page','Mark','Area','Net sq ft'],...rows,['Total area','','',round(total)],['Waste %',waste],['Area incl. waste',round(gross)],['Sq ft per box',box],['Boxes',boxes],['USD per box',cost/100],['USD order',boxes*cost/100]])]:null};
  }
 });
