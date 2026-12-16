@@ -5,7 +5,8 @@ export const money=n=>(n/100).toLocaleString('en-US',{style:'currency',currency:
 export function requireThat(ok,msg){if(!ok)throw Error(msg)}
 export function num(raw,label,min=0,max=10000000,places=2){
  const s=String(raw??'').trim(),v=Number(s);
- requireThat(s&&/^-?(?:\d+\.?\d*|\.\d+)$/.test(s)&&v>=min&&v<=max&&(s.split('.')[1]?.length||0)<=places,'Check '+label+' ('+min+' to '+max+', '+places+' decimal places).');return v;
+ requireThat(s,'Enter '+label+' to see your preview.');
+ requireThat(/^-?(?:\d+\.?\d*|\.\d+)$/.test(s)&&v>=min&&v<=max&&(s.split('.')[1]?.length||0)<=places,'Check '+label+'. Use a number from '+min.toLocaleString('en-US')+' to '+max.toLocaleString('en-US')+(places?' with up to '+places+' decimal places':' with no decimals')+'.');return v;
 }
 export const value=id=>$(id).value.trim(),number=(id,...args)=>num(value(id),...args),cents=(id,title,min=0)=>Math.round(number(id,title,min)*100);
 export function field(id,label,val='',type='number',extra=''){
