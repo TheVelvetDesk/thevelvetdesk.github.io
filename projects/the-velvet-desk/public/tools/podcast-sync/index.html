@@ -5,14 +5,14 @@
 <meta name="description" content="Sync two recordings of the same conversation. Check timing drift and hear a free aligned preview, then download two separate WAV tracks and a timing report.">
 <link rel="canonical" href="https://thevelvetdesk.org/tools/podcast-sync/">
 <link rel="stylesheet" href="style.css"><link rel="icon" href="waves.svg" type="image/svg+xml">
-<script type="module" src="app.mjs"></script><style>h1{font-size:clamp(40px,6vw,79px);text-wrap:balance;overflow-wrap:anywhere}</style></head>
+<script type="module" src="app.mjs"></script><style>h1{font-size:clamp(40px,6vw,79px);text-wrap:balance;overflow-wrap:anywhere}</style><link rel="stylesheet" href="../proof.css"><script defer src="../activity.js"></script></head>
 <body><header><a href="/">The Velvet Desk</a><a href="/products/">All products ↗</a></header>
 <main><aside id="receipt" hidden><h2>Episode access</h2><p id="message">Save this private link. Check your original tab for downloads, or select the same two files in the same order here. Do not pay again.</p><a href="./">Start another episode</a></aside>
 <section class="hero"><div><small>Podcast Sync &nbsp; / &nbsp; Audio editing</small>
 <h1>Sync podcast <i>audio tracks</i></h1>
 <p>Line up two recordings of the same conversation. Check the start delay and correct gradual drift before you edit.</p>
 <div class="actions"><a class="btn" href="#work">Sync my tracks ↓</a><button class="light" id="demo">Try audio sample</button></div>
-<p class="fine">Free preview &nbsp; · &nbsp; $9 per episode for aligned WAVs</p></div><img src="waves.svg" width="400" height="410" alt="Two recordings with a delayed start, then aligned waveforms"></section>
+<p class="fine">Free preview &nbsp; · &nbsp; $9 per episode for aligned WAVs</p></div><img src="waves.svg" width="400" height="410" alt="Two recordings with a delayed start, then aligned waveforms"></section><div class="proof-bar"><div><strong>Two aligned WAV files · $9 per episode</strong></div><div class="proof-actions"><a download href="./sample.wav">Sample WAV ↓</a><details><summary>Watch 12s demo</summary><video aria-label="Example workflow with on-screen instructions" controls playsinline preload="none" src="tour.mp4"></video></details><a href="/refunds/">14-day refund terms</a><a href="mailto:velvetdesk@dotmail.com" data-support-email>Get support ↗</a></div></div>
 <section id="work"><small>01 &nbsp; / &nbsp; Recordings</small><h2>Choose two audio files</h2>
 <p>Both tracks need the same audible sound throughout, such as a camera recording and an external mic. Use unedited files starting within 60 seconds of each other. Isolated speakers without shared sound won’t match.</p>
 <div class="pair"><label>A &nbsp; Reference recording<input id="a" type="file" accept="audio/*"></label><label>B &nbsp; Recording to adjust<input id="b" type="file" accept="audio/*"></label></div>
