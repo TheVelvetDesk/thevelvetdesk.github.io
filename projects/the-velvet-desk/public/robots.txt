@@ -3,3 +3,4 @@ Allow: /
 Disallow: /media/ad-creative/
 
 Sitemap: https://thevelvetdesk.org/sitemap.xml
+Sitemap: https://thevelvetdesk.org/sitemap-guides.xml

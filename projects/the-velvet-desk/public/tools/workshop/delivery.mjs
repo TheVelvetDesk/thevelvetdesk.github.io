@@ -1,5 +1,5 @@
 // Append only fixed campaign labels. Do not forward incoming URLs, search terms or form data.
-const templateTag = ({'#from-food':'food','#from-paint':'paint','#from-trade':'trade'})[location.hash];
+const templateTag = ({'#from-food':'food','#from-paint':'paint','#from-trade':'trade','#from-guide':'guide','#from-compare':'compare'})[location.hash];
 const campaign = templateTag ? '&utm_source=velvetdesk&utm_medium=referral&utm_campaign=template_'+templateTag : '';
 import {check,save} from './files.mjs';
 const offers={"fees":{"price":19,"info":"One fee report and side-by-side comparison workbook.","url":"https://buy.stripe.com/00wfZb6zndgjfsh4Lv1ZS0a","once":false},"paint":{"price":29,"info":"One-time access to client proposals and private job cost sheets.","url":"https://buy.stripe.com/9B6eV75vj5NRgwl4Lv1ZS0b","once":true},"food":{"price":19,"info":"One-time access to printable recipe cards and editable food cost workbooks.","url":"https://buy.stripe.com/4gMeV75vjb8b93T3Hr1ZS0c","once":true},"dup":{"price":19,"info":"One duplicate payment review with an evidence spreadsheet and PDF.","url":"https://buy.stripe.com/6oUbIV0aZgsva7Xem51ZS0d","once":false},"floor":{"price":29,"info":"One plan PDF with annotated room outlines and a flooring order workbook.","url":"https://buy.stripe.com/28EfZbf5Ta47bc1gud1ZS0e","once":false}};
