@@ -1,0 +1,18 @@
+{
+  "name": "velvet-vision",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Cloudflare Worker behind The Velvet Desk photo tools. Receives a photo, asks the Anthropic API, returns JSON.",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

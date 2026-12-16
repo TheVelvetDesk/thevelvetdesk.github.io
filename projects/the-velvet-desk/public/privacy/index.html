@@ -27,11 +27,13 @@
 <li><strong>Payments.</strong> Stripe takes your payment. We receive your name, email, what you bought and whether it was paid. We never see your full card number.</li>
 <li><strong>Purchase checks.</strong> To unlock a paid download, a tool sends our server a fingerprint of your file and your Stripe checkout reference. A fingerprint is a short code calculated from the file. The file itself is not sent.</li>
 <li><strong>Invoice Auditor.</strong> This tool sends quantities, prices, amounts and stand-in IDs to our server to build your report. Vendor names, document numbers and item labels stay in your browser.</li>
+<li><strong>Photo tools.</strong> When you scan a photo, it is shrunk in your browser and sent through our server to Anthropic, an AI service, which reads it and returns your result. We don't store your photo or the result. Anthropic handles it under its own commercial terms and doesn't use it to train its models.</li>
+<li><strong>Photo scan payments.</strong> To unlock a $2 scan, our server checks your Stripe checkout reference. For the monthly plan, it checks your subscription with Stripe, using your checkout reference or the email you enter, and counts how many scans you've used this month. The count is kept with your Stripe customer ID, not your photos.</li>
 <li><strong>Basic web logs.</strong> Our hosting providers may log your IP address and browser type to keep the service running and secure.</li>
 </ul>
 
 <h2>What stays in your browser</h2>
-<p>Some tools save a draft in the open tab, or an encrypted backup in your browser, so you don't lose work during checkout. You can delete these with the tool's Clear button or your browser settings.</p>
+<p>Some tools save a draft in the open tab, or an encrypted backup in your browser, so you don't lose work during checkout. Photo tools save your scan result and plan pass in your browser so you can come back to them after paying. You can delete these with the tool's Clear button or your browser settings.</p>
 
 <h2>How we use it</h2>
 <ul>
@@ -45,6 +47,8 @@
 <ul>
 <li><strong>Stripe</strong> processes payments.</li>
 <li><strong>Vercel</strong> hosts our form and checkout servers.</li>
+<li><strong>Cloudflare</strong> runs the server behind the photo tools.</li>
+<li><strong>Anthropic</strong> provides the AI that reads photos in the photo tools.</li>
 <li><strong>GitHub Pages</strong> hosts this website.</li>
 <li><strong>Google Fonts</strong> delivers the fonts on some pages, so Google receives your IP address when they load.</li>
 <li><strong>Eventbrite</strong> handles tickets for some workshops.</li>
