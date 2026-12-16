@@ -19,7 +19,11 @@ init({
   const quote=Math.round(sales*rate/100+n*per*100)+flat,delta=fees-quote;
   const detail=[['Percentage charge',pct(rate)],['Per transaction','$'+per.toFixed(4)],['Fixed charges',money(flat)],['Quoted monthly cost',money(quote)],['Monthly difference',money(delta)],['12 months at this volume',money(delta*12)]];
   const tip='Positive difference means the quote costs less. Check unclassified fees with your processor.';
-  return {html:metric(effective,'Effective rate',[['Current fees',money(fees)],['Unclassified',money(left)],['New monthly cost',money(quote)],[delta>=0?'Potential savings':'Additional cost',money(Math.abs(delta))]],tip),
+  // The free preview teases the comparison. The quote's cost and the difference are in the paid report; the fictional example shows everything.
+  const sample=$('stage').classList.contains('sample');
+  const html=sample?metric(effective,'Effective rate',[['Current fees',money(fees)],['Unclassified',money(left)],['New monthly cost',money(quote)],[delta>=0?'Potential savings':'Additional cost',money(Math.abs(delta))]],tip)
+   :metric(effective,'Effective rate',[['Current fees',money(fees)],['Unclassified',money(left)],['New monthly cost','In report'],['Savings or extra cost','In report']],'Your quote is compared. The $19 report shows its monthly cost, the monthly and 12-month difference, and a workbook at 80%, 100% and 120% of this activity.');
+  return {html,
   files:async()=>[await report('fee-review','Card processing review',[['Current statement',rows],['Alternative offer',detail],['Check before switching',[tip,'Compare refund, chargeback, equipment and termination terms. Annual figures assume the same monthly activity.']]]),
    excel('offer-comparison',[['Scenario','Sales USD','Transactions','Current fees USD','Quote USD','Difference USD'],...[.8,1,1.2].map(m=>{const a=Math.round(sales*m),b=Math.round(n*m),q=Math.round(a*rate/100+b*per*100)+flat,c=Math.round((fees-parts[2])*m)+parts[2];return [m*100+'% activity',a/100,b,c/100,q/100,(c-q)/100]}),['Assumption','Identified fixed fees stay flat. Other current fees scale with sales.']],[1,3,4,5])]};
  }

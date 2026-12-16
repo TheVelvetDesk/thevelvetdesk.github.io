@@ -1,4 +1,5 @@
 import {getDocument,GlobalWorkerOptions} from '../blueprint-compare/lib/pdf.min.mjs';
+import {pending} from './count.mjs';
 GlobalWorkerOptions.workerSrc='../blueprint-compare/lib/pdf.worker.min.mjs';
 const dir=new URL('../blueprint-compare/lib/',location.href).href;
 export const openPdf=data=>getDocument({data,isEvalSupported:false,stopAtErrors:true,maxImageSize:64000000,wasmUrl:dir+'wasm/',cMapUrl:dir+'cmaps/',cMapPacked:true,standardFontDataUrl:dir+'standard_fonts/'}).promise;
@@ -34,7 +35,7 @@ export const colors=['#00776b','#b13e31','#315bb5','#814094','#9d5700','#235963'
 export function annotate(c,groups,n,review=false){
  const ctx=c.getContext('2d');
  groups.forEach((g,i)=>g.marks.filter(m=>m.page===n).forEach(m=>{
-  ctx.strokeStyle=ctx.fillStyle=review&&m.score<.87?'#e68700':colors[i];
+  ctx.strokeStyle=ctx.fillStyle=review&&pending(m)?'#e68700':colors[i];
   const r=m.radius;
   ctx.lineWidth=4;ctx.beginPath();ctx.arc(m.x,m.y,r,0,Math.PI*2);ctx.stroke();
   const x=Math.min(c.width-32,Math.max(0,m.x+r-9)),y=Math.max(0,m.y-r-14);

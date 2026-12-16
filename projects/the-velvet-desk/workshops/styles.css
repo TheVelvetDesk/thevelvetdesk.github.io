@@ -330,3 +330,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
   .js [data-reveal] { opacity: 1; transform: none; }
 }
+.footer-legal { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font: 400 .67rem/1.4 var(--mono); }
+.footer-legal a { color: rgba(242,233,222,.42); text-underline-offset: 3px; }
+.footer-legal a:hover { color: var(--gold); }

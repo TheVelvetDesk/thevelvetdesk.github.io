@@ -107,6 +107,7 @@ function render(d,local,sample){
     $('monthly').onclick=()=>checkout(d.hash,true);
     o.insertAdjacentHTML('beforeend','<p class="fine">Renews monthly until cancelled via your private link. After checkout, confirm to use your first report. No rollover or automatic overages.</p>');
    }
+   o.insertAdjacentHTML('beforeend','<p class="fine">Payments run through Stripe. Read the <a href="/refunds/">refund policy</a>, <a href="/terms/">terms</a> and <a href="/privacy/">privacy policy</a> before you buy.</p>');
   }
  }
  r.focus({preventScroll:true});r.scrollIntoView();

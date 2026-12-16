@@ -51,6 +51,9 @@ export async function deliver(box,files,free){
  try{const id=await cacheKey(key);await cache(id,backup);await unpack(await cache(id),key);cached=true}catch{}
  if(!box.isConnected)return;
  say(box,offer.info);
+ const terms=document.createElement('p');terms.className='fine';terms.append('Payments run through Stripe. Read the ');
+ [['refund policy','/refunds/'],['terms','/terms/'],['privacy policy','/privacy/']].forEach(([t,h],i)=>{const a=document.createElement('a');a.href=h;a.textContent=t;terms.append(...(i?[i<2?', ':' and ']:[]),a)});
+ terms.append(' before you buy.');box.append(terms);
  say(box,(cached?'An encrypted copy is saved in this browser. ':'Browser storage unavailable. ')+'Save a backup before paying. Keep the private return link to open it.');
  const buy=document.createElement('a');buy.className='cta';buy.href=offer.url+'?client_reference_id='+key+campaign;buy.textContent='Continue to Stripe · $'+offer.price;
  button(box,'1. Save recovery file',()=>{save({name:tool+'-recovery.vdesk',blob:backup});box.append(buy)},true);
