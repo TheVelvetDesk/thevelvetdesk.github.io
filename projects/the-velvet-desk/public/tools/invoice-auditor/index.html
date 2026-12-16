@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Invoice Auditor | Three-way PO, invoice and receipt matching</title>
+<meta name="description" content="Compare purchase orders, vendor invoices and receiving records in Excel or CSV. Preview possible overcharges and duplicate lines free before exporting your audit.">
+<link rel="canonical" href="https://thevelvetdesk.org/tools/invoice-auditor/">
+<link rel="stylesheet" href="style.css"><script defer src="import.js"></script><script defer src="excel.js"></script><script defer src="app.js"></script></head>
+<body><header><a href="/">The Velvet Desk</a><a href="/products/">All products ↗</a></header>
+<main>
+<section id="account" hidden></section>
+<section id="intro">
+<div><small>Accounts payable &nbsp; / &nbsp; Three-way matching</small>
+<h1>Invoice <i>Auditor</i></h1>
+<p>Catch overcharges before you pay. Match vendor invoices against what you ordered and what actually arrived.</p>
+<div class="actions"><button id="start">Check my invoices ↓</button><button class="light" id="demo">View sample report</button></div>
+<p class="fine">Free preview · $9 per report or $29 for 30 per month</p></div>
+<img src="ledger.svg" alt="Example invoice with 60 units billed, 54 received and $48 to check" width="360" height="440">
+</section>
+<section id="work">
+<small>01 &nbsp; / &nbsp; Source files</small><h2>Match your spreadsheets</h2>
+<p>Choose three exports, or select the same workbook for each and choose different sheets. Check the suggested columns before running your preview.</p>
+<div id="files"></div>
+<details><summary>File requirements &amp; sample templates</summary>
+<p>Use CSV, TSV or XLSX with up to 2,000 data rows combined. Include the same PO number and item code in each export. Map vendor in all three if different vendors use the same PO numbers. Keep identifiers with leading zeros as text. Remove subtotal rows and recalculate formulas before saving.</p>
+<p>Use whole quantities. Map units per case only if the quantity counts cases. Enter PO price per individual unit and pre-tax invoice line amounts in USD, excluding freight. Enter dollar credits as negative amounts with zero quantity. Record zero received for confirmed non-delivery.</p><div id="templates" class="actions"></div></details>
+<p class="fine">Your browser reads the files. We send quantities, prices, amounts and substitute IDs to our server. Vendor names, document numbers and item labels stay in this tab. The tab stores the prepared batch during checkout. Clear it below when finished.</p>
+<div class="actions"><button id="run">Preview for free →</button><button class="light" id="clear">Clear files</button></div>
+</section>
+<div id="notice" role="status"></div>
+<section hidden id="report" tabindex="-1"></section>
+<section id="faq"><small>Field guide</small><h2>Before you pay a vendor</h2>
+<details open><summary>How does three-way matching work?</summary><p>We group by PO and item, plus vendor when selected. We combine split deliveries and deduct credits. The expected amount is the PO unit price times the smallest of ordered, received and billed quantities. Only positive differences add to the flagged total. A missing receipt leaves the amount unknown.</p></details>
+<details><summary>What should I do with a flag?</summary><p>Check the source rows against signed receipts, partial shipments and price changes. Identical lines on a document can be legitimate. Confirm any discrepancy with the supplier before withholding payment. Flagged amounts are estimates of potential overcharges.</p></details>
+<details><summary>What counts as one report?</summary><p>One report covers one batch of up to 2,000 combined rows. See the total and top finding first. At $9 or less flagged, the full report is free. Otherwise unlock all rows and CSV and print exports for $9 once or $29 per billing month for 30 unlocks. The plan renews until cancelled. Unused reports expire each cycle. No automatic overages.</p>
+<p>Reopen the exact same batch free with your purchase link, or within the same monthly cycle for plan unlocks. Keep your original files, row order, column choices and private Stripe return link. Save the export before the cycle ends. The return link also lets subscribers stop renewal.</p></details>
+</section></main><footer><a href="/">The Velvet Desk</a><a href="/#reach-out">Get support ↗</a></footer></body></html>

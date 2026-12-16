@@ -229,7 +229,7 @@ h2{font-size:24px}
 </aside>
 </main>
 <section class="offer flex" id="pro">
-<div><h2>Sweepquote Pro · $29 once</h2><p>Save walkthroughs and compare quoted profit with actual labor and expenses. Open your workbook after checkout or download the HTML file for offline use in a desktop browser.</p><small>Save your job book to a file before closing. No automatic cloud sync or subscription. Bookmark the private link after payment.</small></div>
+<div><h2>Sweepquote Pro · $29 once</h2><p id="impact"></p><p>Save walkthroughs and compare quoted profit with actual labor and expenses. Open your workbook after checkout or download the HTML file for offline use in a desktop browser.</p><small>Save your job book to a file before closing. No automatic cloud sync or subscription. Bookmark the private link after payment.</small></div>
 <a class="button" id="buy" href="https://buy.stripe.com/cNidR3g9X9037ZPb9T1ZS01">Buy Pro for $29 ↗</a>
 </section>
 <section class="guide">
@@ -280,12 +280,13 @@ function render(){
  else if((cents('once')&&!txt('firstItem'))||(cents('every')&&!txt('allItem')))error='Name each priced extra in Optional cleaning extras so your client can see what’s included.';
  $('pdf').disabled=!!error;
  $('proposal').hidden=$('balance').hidden=!!error;
- write('warning',error);write('why','');
+ write('impact','');write('warning',error);write('why','');
  if(error){write('laborHint','Enter clock hours on site for the full crew.');return}
  const combined=cents('travel')+cents('supplies')+cents('every');
  const first=quote(Math.ceil(firstTime*crew*cents('wage')/100),combined+cents('once'));
  const regular=quote(Math.ceil(regularTime*crew*cents('wage')/100),combined);
  write('laborHint',(byArea?'Area divided by productivity and crew size gives hours on site, rounded up to 0.01 hr. ':'Enter clock hours on site for the full crew. ')+firstTime*crew/100+' worker-hours on the first visit and '+regularTime*crew/100+' per recurring visit, before extras.');
+ write('impact','Pro preview · If your full crew stays 30 minutes longer on a recurring visit, gross profit falls from '+pay(regular.profit)+' to '+pay(regular.profit-Math.ceil(crew*cents('wage')/2))+'.');
  write('businessOut',txt('business')||'Cleaning services');
  write('clientOut',txt('client')?'Prepared for '+txt('client'):'');
  write('contactOut',txt('contact'));
