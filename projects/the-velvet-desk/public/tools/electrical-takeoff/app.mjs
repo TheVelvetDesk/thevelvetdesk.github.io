@@ -1,5 +1,5 @@
 // Append only fixed campaign labels. Do not forward incoming URLs, search terms or form data.
-const templateTag = ({'#from-food':'food','#from-paint':'paint','#from-trade':'trade'})[location.hash];
+const templateTag = ({'#from-food':'food','#from-paint':'paint','#from-trade':'trade','#from-guide':'guide','#from-compare':'compare'})[location.hash];
 const campaign = templateTag ? '&utm_source=velvetdesk&utm_medium=referral&utm_campaign=template_'+templateTag : '';
 import {raster,crop,find} from './match.mjs';
 import {pending,counted,pendingCount,possible} from './count.mjs';
