@@ -1,0 +1,66 @@
+# The Velvet Desk
+
+> Small, single-purpose web tools for contractors, restaurants and small businesses. Most run in the browser, offer a free preview, and charge once per report or project. Built by The Velvet Desk (https://thevelvetdesk.org).
+
+## Tools
+
+- [Electrical Takeoff](https://thevelvetdesk.org/tools/electrical-takeoff/): Box one symbol on your drawing. The tool finds matching outlets, switches and fixtures across up to 12 sheets, and you check every mark before you price it. Price: Free count preview · $29 per project for Excel and marked PDF.
+- [Plumbing Takeoff](https://thevelvetdesk.org/tools/plumbing-takeoff/): Count toilets, lavatories, floor drains, sinks, urinals, showers, hose bibbs and cleanouts on PDF plans. Possible matches stay out of the total until you accept them. Price: Free count preview · $29 per PDF, shared with HVAC and fire sprinkler.
+- [HVAC Takeoff](https://thevelvetdesk.org/tools/hvac-takeoff/): Find supply diffusers, return grilles and exhaust fans on mechanical plans, check each sheet, and price the air devices you need. Price: Free count preview · $29 per PDF, shared with plumbing and fire sprinkler.
+- [Fire Sprinkler Takeoff](https://thevelvetdesk.org/tools/fire-sprinkler-takeoff/): Count pendent, upright and sidewall sprinkler heads on fire protection plans and review each mark before you price the head schedule. Price: Free count preview · $29 per PDF, shared with plumbing and HVAC.
+- [Floorline](https://thevelvetdesk.org/tools/flooring-takeoff-software/): Set the scale on a PDF, trace each room, cut out voids, and get square footage, waste and whole boxes to order. Price: Free preview · $29 per plan.
+- [Blueprint Compare](https://thevelvetdesk.org/tools/blueprint-compare/): Overlay two PDF plans. Removed lines show in red, added lines in teal, and each change area gets a number in the revision log. Price: Free preview · $19 once for a complete PDF report.
+- [Invoice Auditor](https://thevelvetdesk.org/tools/invoice-auditor/): Match purchase orders, vendor invoices and receiving records from Excel or CSV. The preview shows possible overcharges before you pay a vendor. Price: Free preview · $9 per full report or $29 a month for 30 reports.
+- [Ratecheck](https://thevelvetdesk.org/tools/credit-card-processing-fee-calculator/): Find your effective rate from one statement, split out the fees you know, and compare a processor quote on the same month of sales. Price: Free preview · $19 per report.
+- [Paircheck](https://thevelvetdesk.org/tools/duplicate-payment-finder/): Compare paid bills by vendor, normalized invoice number and exact amount, then review the original rows before you contact a supplier. Price: Free preview · $19 per report.
+- [Platewise](https://thevelvetdesk.org/tools/food-cost-calculator/): Cost a recipe from the packs you buy, by weight, volume or count, with trim yield. Then price each plate for your target food cost. Price: Free preview · $19 once.
+- [Coat & Co.](https://thevelvetdesk.org/tools/painting-estimate-calculator/): Measure rooms, set coats, coverage, labor speed and markup, and print a proposal with your business name. Your cost breakdown stays private. Price: Free preview · $29 once.
+- [Sweepquote](https://thevelvetdesk.org/tools/cleaning-estimate/): Price a first deep clean and recurring visits by crew time or square footage, with labor, travel, add-ons and margin. Print a client-ready quote. Price: Free · Pro $29 once.
+- [Podcast Sync](https://thevelvetdesk.org/tools/podcast-sync/): Line up two recordings of the same conversation. The tool measures the start offset and steady drift, and you hear an aligned preview before you pay. Price: Free preview · $9 per episode.
+- [Ledgerpath](https://thevelvetdesk.org/tools/bank-statement-to-excel/): Review transactions from a text-based PDF statement, balance them against the opening and closing amounts, then export Excel and a QuickBooks CSV. Price: Free beta · no card required.
+- [Weekform](https://thevelvetdesk.org/tools/wh-347-certified-payroll/): Build an unsigned weekly certified payroll draft on the official Department of Labor WH-347 form. The certifying official reviews and signs it. Price: Free beta · no card required.
+
+## Guides
+
+- [Electrical takeoff from PDF plans](https://thevelvetdesk.org/guides/electrical-takeoff-from-pdf-plans/): Count outlets, switches and light fixtures on PDF drawings, check every mark, and turn the counts into a materials estimate. Free count preview.
+- [Count outlets, switches and lights on blueprints](https://thevelvetdesk.org/guides/count-outlets-switches-and-lights-on-blueprints/): A quick method for counting receptacles, switches and light fixtures on electrical drawings without missing or double counting. Try a free symbol counter.
+- [Electrical takeoff for a single-family home](https://thevelvetdesk.org/guides/electrical-takeoff-for-a-house/): How to take off devices and fixtures for a house: what to count, how to group it by room, and how to turn counts into a materials order.
+- [Plumbing fixture count from PDF plans](https://thevelvetdesk.org/guides/plumbing-fixture-count-from-pdf-plans/): Count water closets, lavatories, floor drains and other plumbing fixtures from PDF drawings, then price your fixture list. Free count preview.
+- [Count diffusers, grilles and exhaust fans on HVAC plans](https://thevelvetdesk.org/guides/count-diffusers-and-grilles-on-hvac-plans/): Take off supply diffusers, return grilles and exhaust fans from mechanical drawings and price your air devices. Free count preview on PDF plans.
+- [Sprinkler head count from fire protection plans](https://thevelvetdesk.org/guides/sprinkler-head-count-from-plans/): Count pendent, upright and sidewall sprinkler heads from PDF fire protection drawings and price the head schedule. Free count preview.
+- [How many boxes of flooring do I need?](https://thevelvetdesk.org/guides/how-many-boxes-of-flooring-do-i-need/): Work out boxes of flooring from square footage, waste and coverage per box. Free calculator with the formula, plus a PDF plan measuring tool.
+- [Measure flooring square footage from PDF plans](https://thevelvetdesk.org/guides/flooring-square-footage-from-pdf-plans/): Set the scale on a PDF floor plan, trace rooms and calculate square footage, waste and boxes to order. Free preview in your browser.
+- [Compare two blueprint revisions](https://thevelvetdesk.org/guides/compare-two-blueprint-revisions/): Find what changed between two versions of a drawing before you update your bid. Overlay PDF plans and get a numbered list of changes. Free preview.
+- [Overlay two PDF drawings to spot changes](https://thevelvetdesk.org/guides/overlay-two-pdf-drawings/): Overlay two PDF drawings in your browser. Removed lines show red, added lines teal, with numbered change areas. Free preview, $19 report.
+- [Three-way match invoices, POs and receipts](https://thevelvetdesk.org/guides/three-way-match-invoices-purchase-orders-receipts/): How three-way matching works and how to run it on Excel or CSV exports. Preview overcharges free before you pay a vendor.
+- [Check vendor invoices for overcharges](https://thevelvetdesk.org/guides/check-vendor-invoices-for-overcharges/): Catch price creep, short shipments and billed-but-not-received lines before you pay. A simple checklist plus a free invoice audit preview.
+- [Credit card processing effective rate](https://thevelvetdesk.org/guides/credit-card-processing-effective-rate/): Find what you really pay to accept cards: total fees ÷ card sales. Free calculator, plus how to compare a processor quote on the same month.
+- [Compare credit card processing quotes](https://thevelvetdesk.org/guides/compare-credit-card-processing-quotes/): Price a processor quote against last month’s card sales and transactions to see what you would really save. Free calculator and report.
+- [Find duplicate vendor payments](https://thevelvetdesk.org/guides/find-duplicate-vendor-payments/): Find invoices paid twice by matching vendor, invoice number and amount, including invoice numbers typed differently. Free preview in your browser.
+- [Recipe cost per serving](https://thevelvetdesk.org/guides/recipe-cost-per-serving/): Work out what each portion costs from the packs you buy, then the menu price for your target food cost. Free calculator and spreadsheet.
+- [Price a menu item from food cost percentage](https://thevelvetdesk.org/guides/menu-price-from-food-cost-percentage/): Menu price = cost per portion ÷ target food cost. Free calculator, worked example and the mistakes that make dishes lose money.
+- [How much paint do I need for a room?](https://thevelvetdesk.org/guides/how-much-paint-for-a-room/): Gallons = wall area × coats ÷ coverage, plus a little waste. Enter your room size for a quick answer, then price the job if you paint for a living.
+- [How to price an interior painting job](https://thevelvetdesk.org/guides/how-to-price-an-interior-painting-job/): Price interior painting from wall area: paint, labor hours, prep and markup. A clear method plus a proposal tool for painters.
+- [How to price a house cleaning job](https://thevelvetdesk.org/guides/how-to-price-a-house-cleaning-job/): Price a cleaning job from worker-hours, pay, supplies and the margin you want to keep. Free calculator and printable quote template.
+- [How to quote a deep clean](https://thevelvetdesk.org/guides/how-to-quote-a-deep-clean/): Quote a first deep clean without underpricing: extra time, add-ons and a recurring price after. Free calculator and quote template.
+- [Fix audio drift between two podcast tracks](https://thevelvetdesk.org/guides/fix-audio-drift-between-podcast-tracks/): Why separate recorders drift out of sync and how to line them up again. Check the offset and drift free, then download aligned WAVs.
+- [Convert a bank statement PDF to Excel](https://thevelvetdesk.org/guides/convert-bank-statement-pdf-to-excel/): Turn a text-based bank statement PDF into Excel and a QuickBooks CSV, balanced against the statement. Free beta, no card required.
+- [How to fill out form WH-347](https://thevelvetdesk.org/guides/how-to-fill-out-wh-347/): A plain guide to the WH-347 certified payroll form and a free builder that drafts it from your weekly hours. The official signs it.
+
+## Comparisons
+
+- [A PlanSwift alternative for quick counts](https://thevelvetdesk.org/alternatives/planswift-alternative/): Need counts from PDF plans without an annual license? Compare PlanSwift with browser-based takeoff counters priced per project.
+- [A Bluebeam alternative for overlays and counts](https://thevelvetdesk.org/alternatives/bluebeam-alternative/): Compare Bluebeam Revu plans with pay-per-use tools for overlaying drawing revisions and counting symbols on PDF plans.
+- [A DocuClipper alternative for simple statements](https://thevelvetdesk.org/alternatives/docuclipper-alternative/): Compare DocuClipper with Ledgerpath, a free beta that turns simple text-based bank statement PDFs into Excel and a QuickBooks CSV.
+- [A Draftable alternative for drawings](https://thevelvetdesk.org/alternatives/draftable-alternative-for-drawings/): Draftable compares documents. Blueprint Compare overlays construction drawings to show added and removed lines. Compare price and fit.
+- [A meez alternative for recipe costing](https://thevelvetdesk.org/alternatives/meez-alternative-for-recipe-costing/): Compare meez with Platewise, a one-time $19 recipe cost and menu price calculator. Free preview and free food cost spreadsheet.
+- [A PaintScout alternative for painting estimates](https://thevelvetdesk.org/alternatives/paintscout-alternative/): Compare PaintScout with Coat & Co., a one-time $29 painting estimate calculator that prints client proposals. Free preview.
+
+## Free calculators to embed
+
+- [Embeddable calculators](https://thevelvetdesk.org/embed/): paint, flooring boxes, menu price, card processing rate, cleaning price and materials order.
+
+## Contact
+
+- Support: velvetdesk@dotmail.com
+- Policies: [Privacy](https://thevelvetdesk.org/privacy/), [Terms](https://thevelvetdesk.org/terms/), [Refunds](https://thevelvetdesk.org/refunds/)

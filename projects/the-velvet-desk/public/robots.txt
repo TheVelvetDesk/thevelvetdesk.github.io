@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://thevelvetdesk.org/sitemap.xml
+Sitemap: https://thevelvetdesk.org/sitemap-guides.xml
