@@ -1,0 +1,17 @@
+# Cloudflare Worker for The Velvet Desk photo tools. Setup steps: README.md in this folder.
+# Secrets are set in the Cloudflare dashboard (Worker > Settings > Variables and Secrets), never here:
+#   ANTHROPIC_API_KEY  the Anthropic API key
+#   STRIPE_SECRET_KEY  a Stripe restricted key: Read on Checkout Sessions, Customers, Subscriptions
+#   TOKEN_SECRET       any long random string; seals previews and signs member passes
+name = "velvet-vision"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Extra sites allowed to call the Worker, comma separated. thevelvetdesk.org is always allowed.
+ALLOWED_ORIGINS = ""
+
+# Monthly plan scan counter. Turned on once the KV namespace exists:
+# [[kv_namespaces]]
+# binding = "SCANS"
+# id = "<KV namespace ID>"
