@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>House Cleaning Quote Calculator &amp; Printable Estimate | Sweepquote</title>
+<title>Free House Cleaning Estimate Calculator &amp; Quote Template | Sweepquote</title>
 <meta name="description" content="Price a first deep clean and recurring visits by crew time or square footage. Factor in labor, travel, add-ons and margin. Print a client-ready cleaning quote.">
 <link rel="canonical" href="https://thevelvetdesk.org/tools/cleaning-estimate/">
 <meta name="theme-color" content="#461426">
@@ -119,18 +119,15 @@ article{padding:0;border:0;box-shadow:none}
 h1,h2,.logo{font-family:Georgia,serif;font-weight:400}
 h2{font-size:24px}
 .byline{display:inline-block;margin-bottom:8px;color:var(--teal);font:600 11px/1.5 Arial;letter-spacing:1.6px;text-transform:uppercase}
-#notify{flex:0 1 395px}
-#notify .button{margin-top:9px}
-#notify input{max-width:360px}
-#notify-status{font-size:14px;margin-top:8px}
+.offer .button{white-space:nowrap}.guide a{text-decoration:underline;color:var(--teal)}
 .offer>div{max-width:570px}
 .guide{margin:34px 0;max-width:780px}
 .guide p{margin-top:9px;color:var(--muted)}
-@media(max-width:780px){#notify{margin-top:18px}}
+@media(max-width:780px){}
 @media(max-width:480px){.hero h1{font-size:34px}h2{font-size:21px}}
 @media print{.wrap>.guide,.wrap>.offer{display:none!important}}
 </style>
-</head>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Sweepquote","url":"https://thevelvetdesk.org/tools/cleaning-estimate/","operatingSystem":"Any","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"The Velvet Desk","url":"https://thevelvetdesk.org/"}}</script></head>
 <body>
 <nav><div class="wrap flex">
 <div class="logo"><svg viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M14 5Q15 18 28 20Q15 21 14 35Q13 21 0 20Q13 18 14 5M27 0Q28 8 36 9Q28 10 27 18Q26 10 18 9Q26 8 27 0"/><circle cx="30" cy="28" r="3"/></svg>Sweepquote</div>
@@ -138,7 +135,7 @@ h2{font-size:24px}
 </div></nav>
 <div class="wrap">
 <div class="hero">
-<div><a href="/products/" class="byline">The Velvet Desk &nbsp; / &nbsp; Free tools</a><h1>Cleaning estimate calculator</h1><p>Quote a first deep clean and recurring visits. Print a proposal that keeps your costs private.</p></div>
+<div><a href="/products/" class="byline">The Velvet Desk &nbsp; / &nbsp; Free tools</a><h1>House cleaning estimate calculator</h1><p>Quote a first deep clean and recurring visits. Print a proposal that keeps your costs private.</p></div>
 <svg viewBox="0 0 205 106" fill="none" stroke="#512036" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
 <path d="M8 100h189M52 100V43a41 41 0 0182 0v57Z" fill="#edcca1"/>
 <path d="M60 99V43a33 33 0 0166 0v56Z" fill="#e5c1bf"/>
@@ -232,13 +229,13 @@ h2{font-size:24px}
 </aside>
 </main>
 <section class="offer flex" id="pro">
-<div><h2>Sweepquote Pro</h2><p>Save walkthroughs and compare quoted profit with actual job costs in an offline workbook.</p><p><b>$29 once at launch.</b> No subscription.</p></div>
-<form id="notify" method="post">
-<label>Email for a launch notice<input type="email" id="notify-email" maxlength="254" required autocomplete="email" placeholder="you@company.com"></label>
-<input hidden id="website" autocomplete="off" tabindex="-1" aria-hidden="true">
-<button class="button" type="submit" id="interest" disabled>Notify me at launch</button>
-<p id="notify-status" role="status">Only your email and request go to The Velvet Desk. No payment today.</p>
-</form>
+<div><h2>Sweepquote Pro · $29 once</h2><p>Save walkthroughs and compare quoted profit with actual labor and expenses. Open your workbook after checkout or download the HTML file for offline use in a desktop browser.</p><small>Save your job book to a file before closing. No automatic cloud sync or subscription. Bookmark the private link after payment.</small></div>
+<a class="button" id="buy" href="https://buy.stripe.com/cNidR3g9X9037ZPb9T1ZS01">Buy Pro for $29 ↗</a>
+</section>
+<section class="guide">
+<h2>Free printable cleaning quote template</h2>
+<p>Use the calculator above to fill out a proposal for your client. Under Client proposal, enter your business name, the rooms included, any exclusions and the expiration date. Choose Print / Save PDF to share it.</p>
+<p>Prefer to write your estimate on site? <a href="./template/">Print a blank cleaning estimate</a> with space for the first clean, recurring visits and optional services.</p>
 </section>
 <section class="guide">
 <h2>How much should I charge for a cleaning visit?</h2>
@@ -310,27 +307,5 @@ $('form').oninput=render;
 $('form').onsubmit=e=>e.preventDefault();
 $('reset').onclick=()=>{$('form').reset();render()};
 $('pdf').onclick=()=>{render();if(!$('pdf').disabled)window.print()};
-$('interest').disabled=false;
-$('notify').onsubmit=async event=>{
- event.preventDefault();
- if($('interest').disabled)return;
- $('interest').disabled=true;
- write('notify-status','Sending your request…');
- try{
-  const response=await fetch('https://market-this-morning-publisher.vercel.app/api/contact',{
-   method:'POST',headers:{'Content-Type':'application/json'},referrerPolicy:'no-referrer',
-   body:JSON.stringify({email:txt('notify-email'),website:txt('website'),message:'Please notify me when Sweepquote Pro launches at $29 once.'})
-  });
-  if(!response.ok || !(await response.json()).ok)throw Error();
-  $('notify').reset();
-  write('notify-status','Request received. Thank you for your interest in Sweepquote Pro.');
-  write('interest','Request sent');
- }catch{
-  $('interest').disabled=false;
-  write('notify-status','Unable to send. Please try again later.');
- }
-};
 render();
-</script>
-</body>
-</html>
+</script></body></html>
