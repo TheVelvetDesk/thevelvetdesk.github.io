@@ -17,7 +17,6 @@ h1 em{color:var(--gold);font-weight:500}
 h2{font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;margin:2.6rem 0 .8rem}
 p,li{color:#ddd0c3}ul{padding-left:1.2rem}li{margin-bottom:.45rem}
 .lede{font-size:1.1rem;color:var(--cream)}
-.draft{border:1px dashed var(--gold);color:var(--gold);padding:.6rem .9rem;font:400 .75rem/1.6 var(--mono);letter-spacing:.04em}
 .updated{font:400 .75rem/1.6 var(--mono);color:#b9aba1}
 .contact-box{margin-top:2.6rem;padding:1.4rem 1.6rem;border:1px solid #c8a36d55;background:#71152e22}
 .contact-box p{margin:.2rem 0}
