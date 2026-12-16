@@ -1,0 +1,73 @@
+import {check,save} from './files.mjs';
+const offers={"fees":{"price":19,"info":"One fee report and side-by-side comparison workbook.","url":"https://buy.stripe.com/00wfZb6zndgjfsh4Lv1ZS0a","once":false},"paint":{"price":29,"info":"One-time access to client proposals and private job cost sheets.","url":"https://buy.stripe.com/9B6eV75vj5NRgwl4Lv1ZS0b","once":true},"food":{"price":19,"info":"One-time access to printable recipe cards and editable food cost workbooks.","url":"https://buy.stripe.com/4gMeV75vjb8b93T3Hr1ZS0c","once":true},"dup":{"price":19,"info":"One duplicate payment review with an evidence spreadsheet and PDF.","url":"https://buy.stripe.com/6oUbIV0aZgsva7Xem51ZS0d","once":false},"floor":{"price":29,"info":"One plan PDF with annotated room outlines and a flooring order workbook.","url":"https://buy.stripe.com/28EfZbf5Ta47bc1gud1ZS0e","once":false}};
+const $=id=>document.getElementById(id),tool=document.body.dataset.tool,offer=offers[tool];
+let verified='',receipt=location.hash.startsWith('#receipt=')?location.hash.slice(9):'';
+const te=new TextEncoder(),bytes=s=>Uint8Array.from(s.match(/../g),h=>parseInt(h,16)),hex=a=>Array.from(new Uint8Array(a),b=>b.toString(16).padStart(2,'0')).join('');
+const cacheKey=k=>crypto.subtle.digest('SHA-256',bytes(k)).then(hex);
+async function cache(id,blob){
+ const db=await new Promise((ok,no)=>{
+  const q=indexedDB.open('prepared-tool-exports',1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('exports');
+  q.onsuccess=()=>ok(q.result);q.onerror=()=>no(Error('Storage unavailable'));
+ });
+ try{return await new Promise((ok,no)=>{
+  const tx=db.transaction('exports',blob?'readwrite':'readonly'),store=tx.objectStore('exports');
+  const op=blob?store.put(blob,id):store.get(id);
+  tx.oncomplete=()=>ok(op.result);tx.onabort=()=>no(Error('Storage full'));
+ })}finally{db.close()}
+}
+const aes=(key)=>crypto.subtle.importKey('raw',bytes(key),'AES-GCM',false,['encrypt','decrypt']);
+async function pack(files,key){
+ const header=te.encode(JSON.stringify(files.map(f=>[f.name,f.blob.type,f.blob.size])));
+ const all=await new Blob([new Uint32Array([header.length]),header,...files.map(f=>f.blob)]).arrayBuffer();
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ return new Blob([iv,await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:te.encode(tool)},await aes(key),all)]);
+}
+async function unpack(blob,key){
+ const b=await blob.arrayBuffer(),data=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:te.encode(tool)},await aes(key),b.slice(12));
+ const n=new DataView(data).getUint32(0,true),items=JSON.parse(new TextDecoder().decode(data.slice(4,n+4)));
+ let pos=4+n;
+ return items.map(([name,type,length])=>{const file={name,blob:new Blob([data.slice(pos,pos+length)],{type})};pos+=length;return file});
+}
+export function button(parent,label,fn,primary=false){
+ const el=document.createElement('button');el.textContent=label;if(primary)el.className='primary';parent.append(el);
+ el.onclick=async()=>{el.disabled=true;$('error').textContent='';try{await fn(el)}catch(e){$('error').textContent=e.message;el.disabled=false}finally{el.disabled=false}};return el;
+}
+function say(box,msg){const p=document.createElement('p');p.textContent=msg;box.append(p)}
+function downloads(box,files){
+ for(const f of files)button(box,'Download '+f.name,()=>save(f),true);
+}
+export async function deliver(box,files,free){
+ await check(files);if(!box.isConnected)return;
+ box.replaceChildren();say(box,'Ready · '+files.map(f=>f.name).join(' + '));
+ if(free||!offer||(offer.once&&verified))return downloads(box,files);
+ if(receipt&&!verified){say(box,'Verify your existing purchase above before continuing.');return}
+ const key=hex(crypto.getRandomValues(new Uint8Array(32))),backup=await pack(files,key);
+ await unpack(backup,key);
+ let cached=false;
+ try{const id=await cacheKey(key);await cache(id,backup);await unpack(await cache(id),key);cached=true}catch{}
+ if(!box.isConnected)return;
+ say(box,offer.info);
+ say(box,(cached?'An encrypted copy is saved in this browser. ':'Browser storage unavailable. ')+'Save a backup before paying. Keep the private return link to open it.');
+ const buy=document.createElement('a');buy.className='cta';buy.href=offer.url+'?client_reference_id='+key;buy.textContent='Continue to Stripe · $'+offer.price;
+ button(box,'1. Save recovery file',()=>{save({name:tool+'-recovery.vdesk',blob:backup});box.append(buy)},true);
+ const note=document.createElement('label');note.textContent='2. Confirm the .vdesk file is in Downloads.';
+ const cb=document.createElement('input');cb.type='checkbox';note.prepend(cb);box.append(note);
+ buy.hidden=true;cb.onchange=()=>buy.hidden=!cb.checked;
+}
+async function restore(){
+ const box=$('access');box.hidden=false;box.textContent='Verifying purchase…';
+ try{
+  const res=await fetch('https://market-this-morning-checkout.vercel.app/api/tool-exports',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tool,session:receipt}),signal:AbortSignal.timeout(20000)});
+  const data=await res.json();if(!res.ok||!data.paid||!/^[a-f0-9]{64}$/.test(data.key))throw Error();
+  verified=data.key;box.innerHTML='<h2>Payment verified</h2>';say(box,'Keep this private link for repeat access.'+(offer.once?' Future exports here are included.':''));
+  const out=document.createElement('div');out.className='row';box.append(out);
+  const show=async blob=>{const files=await unpack(blob,verified);await check(files);out.replaceChildren();downloads(out,files)};
+  try{await show(await cache(await cacheKey(verified)))}catch{say(box,'Open your saved .vdesk recovery file to retrieve your downloads.')}
+  const input=document.createElement('input');input.type='file';input.accept='.vdesk';
+  const label=document.createElement('label');label.textContent='Restore from backup';label.append(input);box.append(label);
+  input.onchange=async()=>{if(!input.files[0])return;try{await show(input.files[0])}catch{say(box,'This backup did not match. Use the recovery file saved for this purchase. Do not pay again.')}};
+ }catch{box.textContent='Unable to verify payment. Keep this link and your backup. Do not pay again. ';button(box,'Retry',restore)}
+}
+if(offer&&receipt)restore();
+export function price(isSample){return isSample?'Download example':!offer||verified&&offer.once?'Build downloads':'Prepare files · $'+offer.price}
