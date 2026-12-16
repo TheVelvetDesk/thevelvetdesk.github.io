@@ -52,7 +52,7 @@ export const tools = {
     category: 'Restaurant costing'},
   paint: {name: 'Coat & Co.', path: '/tools/painting-estimate-calculator/', colors: ['#233f79', '#ffd35f', '#f8f4ed'], tag: true, sample: true,
     price: 'Free preview · $29 once', offers: [[29, 'Client proposal PDFs and private job cost workbooks']],
-    pitch: 'Measure rooms, set coats, coverage, labor speed and markup, and print a proposal with your business name. Your cost breakdown stays private.',
+    pitch: 'Price wall painting from room sizes, with coats, coverage, labor speed and markup, and print a proposal with your business name. Add ceilings as a measured area. Trim, doors and cabinets are not priced.',
     category: 'Painting estimating'},
   cleaning: {name: 'Sweepquote', path: '/tools/cleaning-estimate/', colors: ['#461426', '#f2d29d', '#f6f1ea'], tag: false, sample: false,
     price: 'Free · Pro $29 once', offers: [[0, 'Free cleaning estimates and printable quotes'], [29, 'Sweepquote Pro']],
@@ -407,7 +407,7 @@ export const guides = [
         'Multiply by the number of coats.',
         'Divide by coverage per gallon, often around 350 ft². Add about 10% and round up.']},
       {h: 'Painting for clients?', p: [
-        'Coat & Co. turns the same measurements into a priced proposal with labor, materials and markup, and prints it with your business name. Your cost breakdown stays private.']}],
+        'Coat & Co. turns the same wall measurements into a priced proposal with labor, materials and markup, and prints it with your business name. Your cost breakdown stays private. It prices walls and measured ceilings, not trim, doors or cabinets.']}],
     faq: [
       ['How many gallons for a 12 × 12 room?', 'With 8 ft walls, two coats and about 40 ft² of doors and windows, that is 344 ft² of wall. At 350 ft² per gallon plus 10% waste, buy 3 gallons.'],
       ['Does this include the ceiling?', 'No. The calculator covers walls. Measure the ceiling separately as length × width.'],
@@ -429,7 +429,8 @@ export const guides = [
         'Coat & Co. does this math for each room and prints a client proposal without your private costs. It is $29 once.']}],
     faq: [
       ['How many square feet can a painter do per hour?', 'It varies with prep, surface and crew. Use your own past jobs. The tool starts at 125 ft² per hour so you can change it.'],
-      ['Should markup be on cost or on price?', 'Coat & Co. adds markup to direct cost. If you think in margin, convert: a 25% markup is a 20% margin.']],
+      ['Should markup be on cost or on price?', 'Coat & Co. adds markup to direct cost. If you think in margin, convert: a 25% markup is a 20% margin.'],
+      ['Does Coat & Co. price trim, doors or cabinets?', 'No. It prices walls from room sizes, and ceilings when you add them as a measured area. Price trim, doors and cabinets separately.']],
     related: ['how-much-paint-for-a-room', 'how-to-price-a-house-cleaning-job']},
   {slug: 'how-to-price-a-house-cleaning-job', tool: 'cleaning', calc: 'cleaning',
     title: 'How to Price a House Cleaning Job (Free Calculator)',
@@ -593,7 +594,7 @@ export const alternatives = [
     lede: 'PaintScout is a sales and operations platform for painting companies. If you need priced room-by-room proposals without a subscription, a one-time tool may do.',
     rows: [
       ['Price', 'Sales plan $99 a month billed annually, $119 billed monthly. Team seats $20 per user per month.', '$29 once. Free preview.'],
-      ['Scope', 'A sales platform for painting companies, with an operations add-on.', 'Room measurements, paint, labor, markup and a client proposal PDF.'],
+      ['Scope', 'A sales platform for painting companies, with an operations add-on.', 'Wall painting from room sizes, ceilings as a measured area, paint, labor, markup and a client proposal PDF. Trim, doors and cabinets are not priced.'],
       ['Best for', 'Painting companies with sales teams and crews.', 'Owner-operators who quote a few jobs a week.']],
     sources: [['PaintScout pricing', 'https://www.paintscout.com/pricing']],
     when: 'Choose PaintScout to run a growing painting company. Choose Coat & Co. to price and send proposals for a one-time $29.'}
