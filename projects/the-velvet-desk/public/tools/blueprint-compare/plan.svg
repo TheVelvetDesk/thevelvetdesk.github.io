@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="410" viewBox="0 0 400 410">
+<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#b2daef" opacity=".22"/></pattern></defs>
+<rect width="400" height="410" fill="#173349"/><rect width="400" height="410" fill="url(#grid)"/>
+<g fill="none" stroke="#c8d9df"><path stroke-width="5" d="M184 328H48V82H352V328H229M48 215H98M139 215H178V82M178 215H212M254 215H352M275 215V328"/>
+<path d="M184 328v-45a45 45 0 0 1 45 45M98 215v41a41 41 0 0 0 41-41M212 215v-42a42 42 0 0 1 42 42M48 65V46M352 65V46M46 54H354M40 59l15-10M345 59l15-10M65 97h96v78H65zM72 105h31v14H72zM119 105h31v14h-31zM65 127h96M290 230h47v47h-47zM289 230l48 47M289 277l48-47"/>
+<path stroke="#fc8b78" stroke-width="4" stroke-dasharray="8 4" d="M178 84V214"/><path stroke="#62e8c9" stroke-width="5" d="M200 83V215"/>
+<rect x="165" y="70" width="49" height="158" stroke="#eed39d" stroke-width="2"/></g>
+<g font-family="monospace" fill="#ffe7b7" font-size="13"><rect x="164" y="44" width="32" height="26" fill="#eed39d"/><text x="172" y="62" fill="#162c41">01</text><text x="46" y="375">A–101  /  REVISION OVERLAY</text><text x="304" y="375">B → C</text></g></svg>

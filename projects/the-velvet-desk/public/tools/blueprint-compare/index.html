@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Blueprint Compare | Compare construction drawing PDFs online</title>
+<meta name="description" content="Overlay two construction plan PDFs to spot added and removed lines. Preview changes for free, then export a numbered revision log and side-by-side drawing report.">
+<link rel="canonical" href="https://thevelvetdesk.org/tools/blueprint-compare/">
+<link rel="stylesheet" href="style.css">
+<script defer src="lib/pdf-lib.min.js"></script><script type="module" src="app.mjs"></script></head>
+<body>
+<header><a href="/">The Velvet Desk</a><a href="/products/">All products ↗</a></header>
+<main>
+<aside id="return" hidden><h2>Retrieve your report</h2><p id="restore">Keep this private link. Return to your original tab for the download, or select the same files and page numbers below to verify your purchase. Do not pay again.</p><a href="./">Start a separate comparison</a></aside>
+<section class="hero"><div>
+<small>Construction &nbsp; / &nbsp; Drawing review</small>
+<h1>Blueprint <i>Compare</i></h1>
+<p>See what moved between revisions. Overlay two PDF plans and trace added or removed lines before updating your bid.</p>
+<div class="actions"><a class="btn" href="#work">Compare my plans ↓</a><button class="light" id="demo" disabled>Try sample plans</button></div>
+<p class="fine">Free preview &nbsp; · &nbsp; $19 once for a complete PDF report</p></div>
+<img src="plan.svg" width="400" height="410" alt="Sample floor plan showing a wall shifted between revisions"></section>
+<section id="work">
+<small>01 &nbsp; / &nbsp; Source drawings</small>
+<h2>Pair your sheets</h2>
+<p>Choose two light-background PDFs with matching page sizes, orientation and scale. Use up to 12 pairs per report and 40 MB per file.</p>
+<div class="pair">
+<label><b>A &nbsp; Original plans</b><input id="old" type="file" accept=".pdf,application/pdf"><span id="a"></span></label>
+<label><b>B &nbsp; Revised plans</b><input id="new" type="file" accept=".pdf,application/pdf"><span id="b"></span></label>
+</div>
+<div class="pair" id="pages" hidden>
+<label>Original page numbers<input type="text" id="from"></label>
+<label>Revised page numbers<input type="text" id="to"></label>
+<p class="fine">Pair by position. For example, enter 1, 2, 3 on the left and 1, 3, 4 on the right if the revision inserts a new second page. Check sheet titles before comparing.</p>
+</div>
+<p class="fine">Drawings stay in this browser. Checkout uses a fingerprint of the files and page selections. No originals are sent to us.</p>
+<div class="actions"><button id="run" disabled>Preview changes →</button><button class="light" id="clear">Clear files</button></div>
+</section>
+<p role="status" id="status">Loading PDF tools…</p>
+<section id="results" hidden tabindex="-1">
+<small id="kind"></small><h2 id="summary"></h2>
+<p id="list"></p>
+<div class="pair"><div><b id="sheet"></b><p><em>+ Added</em> &nbsp; <strong>− Removed</strong> &nbsp; · &nbsp; Gray lines match</p></div><div id="view"></div></div>
+<p id="note"></p><div class="actions" id="options"></div></section>
+<section><small>Review notes</small><h2>How to read a plan overlay</h2>
+<details open><summary>What counts as a change?</summary><p>Each number marks a group of nearby line differences. A moved wall may produce two marks. Teal lines appear on the revision, red lines on the original. Mixed regions contain both. Use the log to find each region by its position from the top left.</p></details>
+<details><summary>Which plans work best?</summary><p>Use clean digital exports. We align small page shifts and compare dark line work at 2,000 pixels on the long edge. Scans, fonts and stamps may create false positives. Fine details, color-only edits and very small marks can be missed. Verify drawings and dimensions manually before estimating or construction.</p></details>
+<details><summary>What does $19 include?</summary><p>Preview the counts and the first changed sheet free. One purchase includes a downloadable PDF with every selected overlay, side-by-side views and a numbered change log. No subscription. Keep the private Stripe return link, your original PDFs and page selections for repeat access.</p></details>
+</section></main>
+<footer><a href="/">The Velvet Desk</a><a href="/#reach-out">Get support ↗</a></footer></body></html>

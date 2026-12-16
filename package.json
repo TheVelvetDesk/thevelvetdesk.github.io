@@ -8,6 +8,11 @@
   "scripts": {
     "dev:velvet": "npm --workspace @flagship/the-velvet-desk run dev",
     "build": "npm --workspace @flagship/the-velvet-desk run build",
-    "preview:velvet": "npm --workspace @flagship/the-velvet-desk run preview"
+    "preview:velvet": "npm --workspace @flagship/the-velvet-desk run preview",
+    "postbuild": "node tools/blueprint-assets.mjs"
+  },
+  "dependencies": {
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "5.4.624"
   }
 }
