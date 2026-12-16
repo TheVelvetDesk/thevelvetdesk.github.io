@@ -1,3 +1,6 @@
+// Append only fixed campaign labels. Do not forward incoming URLs, search terms or form data.
+const templateTag = ({'#from-food':'food','#from-paint':'paint','#from-trade':'trade'})[location.hash];
+const campaign = templateTag ? '&utm_source=velvetdesk&utm_medium=referral&utm_campaign=template_'+templateTag : '';
 import {raster,crop,find} from '../electrical-takeoff/match.mjs';
 import {example,openPdf,sheet,annotate,marked,colors,trade,names,prices,checkout} from './plans.mjs';
 import {workbook} from '../electrical-takeoff/workbook.mjs';
@@ -205,7 +208,7 @@ function offer(){
   }
   if(session){note.textContent='No verified purchase for this file. Reopen the exact PDF with your private return link or contact support. Do not pay twice.';button('Retry verification',()=>task(()=>verify(session)));return}
   note.textContent='Your files are ready. Keep this tab open while paying and save your private Stripe return link. Your original PDF is required for repeat access.';
-  const a=document.createElement('a');a.className='btn';a.textContent='Unlock Excel and PDF · $29 ↗';a.href=checkout+'?client_reference_id='+hash;a.target='_blank';a.rel='noopener noreferrer';
+  const a=document.createElement('a');a.className='btn';a.textContent='Unlock Excel and PDF · $29 ↗';a.href=checkout+'?client_reference_id='+hash+campaign;a.target='_blank';a.rel='noopener noreferrer';
   a.onclick=()=>{save();setTimeout(()=>{a.remove();button('Check purchase',()=>{if(session)return task(()=>verify(session));note.textContent='Open your Stripe return link and select the same PDF if the download does not appear. Only retry checkout if unpaid.';button('Reopen unpaid checkout',()=>offer())})},100)};
   box.append(a);return;
  }

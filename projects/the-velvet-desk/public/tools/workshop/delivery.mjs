@@ -1,3 +1,6 @@
+// Append only fixed campaign labels. Do not forward incoming URLs, search terms or form data.
+const templateTag = ({'#from-food':'food','#from-paint':'paint','#from-trade':'trade'})[location.hash];
+const campaign = templateTag ? '&utm_source=velvetdesk&utm_medium=referral&utm_campaign=template_'+templateTag : '';
 import {check,save} from './files.mjs';
 const offers={"fees":{"price":19,"info":"One fee report and side-by-side comparison workbook.","url":"https://buy.stripe.com/00wfZb6zndgjfsh4Lv1ZS0a","once":false},"paint":{"price":29,"info":"One-time access to client proposals and private job cost sheets.","url":"https://buy.stripe.com/9B6eV75vj5NRgwl4Lv1ZS0b","once":true},"food":{"price":19,"info":"One-time access to printable recipe cards and editable food cost workbooks.","url":"https://buy.stripe.com/4gMeV75vjb8b93T3Hr1ZS0c","once":true},"dup":{"price":19,"info":"One duplicate payment review with an evidence spreadsheet and PDF.","url":"https://buy.stripe.com/6oUbIV0aZgsva7Xem51ZS0d","once":false},"floor":{"price":29,"info":"One plan PDF with annotated room outlines and a flooring order workbook.","url":"https://buy.stripe.com/28EfZbf5Ta47bc1gud1ZS0e","once":false}};
 const $=id=>document.getElementById(id),tool=document.body.dataset.tool,offer=offers[tool];
@@ -49,7 +52,7 @@ export async function deliver(box,files,free){
  if(!box.isConnected)return;
  say(box,offer.info);
  say(box,(cached?'An encrypted copy is saved in this browser. ':'Browser storage unavailable. ')+'Save a backup before paying. Keep the private return link to open it.');
- const buy=document.createElement('a');buy.className='cta';buy.href=offer.url+'?client_reference_id='+key;buy.textContent='Continue to Stripe · $'+offer.price;
+ const buy=document.createElement('a');buy.className='cta';buy.href=offer.url+'?client_reference_id='+key+campaign;buy.textContent='Continue to Stripe · $'+offer.price;
  button(box,'1. Save recovery file',()=>{save({name:tool+'-recovery.vdesk',blob:backup});box.append(buy)},true);
  const note=document.createElement('label');note.textContent='2. Confirm the .vdesk file is in Downloads.';
  const cb=document.createElement('input');cb.type='checkbox';note.prepend(cb);box.append(note);
