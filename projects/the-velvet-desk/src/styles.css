@@ -1472,3 +1472,7 @@ img { display: block; max-width: 100%; }
   .letter.is-sealed { animation: none; }
   .velvet-hint::before { animation: none; }
 }
+
+.contact-form-note { margin: 1.2rem 0 0; color: rgba(241, 232, 220, .55); font: 400 .62rem/1.5 var(--mono); letter-spacing: .03em; }
+.contact-form-note a { color: var(--gold); text-underline-offset: 3px; }
+.contact-footer-links { justify-self: end; text-align: right; }

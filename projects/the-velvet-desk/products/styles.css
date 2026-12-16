@@ -68,3 +68,6 @@ h2 em { color: var(--wine); font-weight: 500; }
   .footer { align-items: start; flex-direction: column; }
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition: none!important; } }
+.footer-legal { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font: 400 .67rem/1.4 var(--mono); }
+.footer-legal a { color: #b9aba1; text-underline-offset: 3px; }
+.footer-legal a:hover { color: var(--gold); }

@@ -2,6 +2,7 @@
 const templateTag = ({'#from-food':'food','#from-paint':'paint','#from-trade':'trade'})[location.hash];
 const campaign = templateTag ? '&utm_source=velvetdesk&utm_medium=referral&utm_campaign=template_'+templateTag : '';
 import {raster,crop,find} from './match.mjs';
+import {pending,counted,pendingCount,possible} from './count.mjs';
 import {example,openPdf,sheet,annotate,marked,colors} from './plans.mjs';
 import {workbook} from './workbook.mjs';
 const $=id=>document.getElementById(id),canvas=$('plan'),ctx=canvas.getContext('2d'),view=$('viewport');
@@ -37,7 +38,7 @@ function selectMode(m){
  mode=m;drag=null;
  for(const id of ['box','edit','pan'])$(id).classList.toggle('light',m!==id);
  canvas.style.touchAction=m==='pan'?'auto':'none';canvas.style.cursor=m==='pan'?'grab':'crosshair';
- $('hint').textContent=m==='box'?'Drag a box around one example of '+current().name+'. Find similar marks across all selected sheets.':m==='edit'?'Tap a mark to remove it. Tap empty space to add '+current().name+'.':'Scroll the drawing. Switch back to Box example or Edit marks when ready.';
+ $('hint').textContent=m==='box'?'Drag a box around one example of '+current().name+'. Find similar marks across all selected sheets.':m==='edit'?'Tap an orange mark to count it. Tap any other mark to remove it. Tap empty space to add '+current().name+'.':'Scroll the drawing. Switch back to Box example or Edit marks when ready.';
 }
 function paint(){
  ctx.drawImage(source,0,0);annotate(canvas,groups,page,true);
@@ -61,25 +62,37 @@ function refresh(){
  const h=document.createElement('tr');$('head').replaceChildren(h);$('rows').replaceChildren();$('checks').replaceChildren();
  for(const title of ['Item',...pages.map(p=>'p. '+p),'Qty','Each','Amount'])cell(h,title,'th');
  let count=0,total=0,weak=0;
+ const kept=counted(groups);
  groups.forEach((g,i)=>{
-  const name=(i+1)+' · '+g.name;
+  const name=(i+1)+' · '+g.name,marks=kept[i].marks;
   $('item').add(new Option(name,i));const row=document.createElement('tr');$('rows').append(row);
   cell(row,name).style.color=colors[i];
-  for(const n of pages)cell(row,g.marks.filter(m=>m.page===n).length);
-  const amount=Math.round(g.price*100)*g.marks.length;
-  count+=g.marks.length;total+=amount;
-  cell(row,g.marks.length);cell(row,usd(g.price));cell(row,usd(amount/100));
+  for(const n of pages)cell(row,marks.filter(m=>m.page===n).length);
+  const amount=Math.round(g.price*100)*marks.length;
+  count+=marks.length;total+=amount;
+  cell(row,marks.length);cell(row,usd(g.price));cell(row,usd(amount/100));
   g.marks.forEach(m=>{
-   if(m.score>=.87)return;
+   if(!pending(m))return;
    weak++;
-   const b=document.createElement('button');b.textContent='Check '+weak+' · p. '+m.page+' · '+g.name;
+   const line=document.createElement('div');line.className='check';
+   const b=document.createElement('button');b.className='light';b.textContent='Show '+weak+' · p. '+m.page+' · '+g.name;
    b.onclick=()=>task(async()=>{
     await show(m.page);focusItem(i);selectMode('edit');zoom=4;resize();view.scrollIntoView({block:'center'});
     view.scrollLeft=m.x/canvas.width*canvas.clientWidth-view.clientWidth/2;view.scrollTop=m.y/canvas.height*canvas.clientHeight-view.clientHeight/2;
-   });$('checks').append(b);
+   });
+   const yes=document.createElement('button');yes.textContent='Count it';yes.onclick=()=>{snapshot();m.ok=true;refresh()};
+   const no=document.createElement('button');no.className='light';no.textContent='Remove';no.onclick=()=>{snapshot();g.marks.splice(g.marks.indexOf(m),1);refresh()};
+   line.append(b,yes,no);$('checks').append(line);
   });
  });
- $('total').textContent=count+' marks · '+usd(total/100)+' materials';
+ if(weak){
+  const note=document.createElement('p');note.textContent=possible(weak)+' in orange. They stay out of the totals until you count them.';$('checks').prepend(note);
+  if(weak>1){
+   const all=document.createElement('button');all.className='light';all.textContent='Count all '+weak;
+   all.onclick=()=>{snapshot();for(const g of groups)for(const m of g.marks)if(pending(m))m.ok=true;refresh()};note.after(all);
+  }
+ }
+ $('total').textContent=count+' marks · '+usd(total/100)+' materials'+(weak?' · '+possible(weak)+' not counted':'');
  $('item').value=index;paint();save();offer();
 }
 function reset(){
@@ -120,7 +133,8 @@ async function scan(x,y,w,h){
  }
  if(!found.length)throw Error('No new matches. Try a tighter box or use Edit marks to add one manually.');
  snapshot();current().marks.push(...found);selectMode('edit');refresh();
- $('hint').textContent=found.length+' new '+current().name+' marks. Check all sheets. Tap to remove a mark or add one.';
+ const unsure=found.filter(pending).length;
+ $('hint').textContent=found.length+' new '+current().name+' marks.'+(unsure?' '+possible(unsure)+' in orange are not counted yet.':'')+' Check all sheets.';
 }
 function point(e){
  const r=canvas.getBoundingClientRect();
@@ -151,7 +165,8 @@ canvas.onpointerup=e=>{
   if(m.page===page&&d<best&&d<=Math.max(15,m.radius)){best=d;target={g,m}}
  }
  snapshot();
- if(target)target.g.marks.splice(target.g.marks.indexOf(target.m),1);
+ if(target&&pending(target.m))target.m.ok=true;
+ else if(target)target.g.marks.splice(target.g.marks.indexOf(target.m),1);
  else current().marks.push({page,x,y,radius:24,score:1});
  refresh();
 };
@@ -196,8 +211,9 @@ function download(blob,ext){
 }
 function offer(){
  const box=$('actions'),note=$('offer');box.replaceChildren();
- if(!groups.some(g=>g.marks.length)){note.textContent='Mark at least one symbol to prepare an estimate.';return}
- if(!demo&&!$('checked').checked){note.textContent='Review the counts above to prepare the Excel workbook and marked PDF. '+(paid?'Access verified.':'$29 once per PDF project.');return}
+ const left=pendingCount(groups),skip=left?possible(left)+' left out of the files. Count or remove them above. ':'';
+ if(!counted(groups).some(g=>g.marks.length)){note.textContent=skip+'Mark at least one symbol to prepare an estimate.';return}
+ if(!demo&&!$('checked').checked){note.textContent=skip+'Review the counts above to prepare the Excel workbook and marked PDF. '+(paid?'Access verified.':'$29 once per PDF project.');return}
  if(files){
   if(demo||paid){
    note.textContent=demo?'Fictional sample with example prices. Both downloads are free.':'Payment verified. Save both downloads and keep your private link.';
@@ -209,10 +225,10 @@ function offer(){
   a.onclick=()=>{save();setTimeout(()=>{a.remove();button('Check purchase',()=>{if(session)return task(()=>verify(session));note.textContent='Open your Stripe return link and select the same PDF if the download does not appear. Only retry checkout if unpaid.';button('Reopen unpaid checkout',()=>offer())})},100)};
   box.append(a);return;
  }
- note.textContent=demo?'Download a complete sample free.':paid?'Prepare your updated project files.':'Prepare the files free before checkout. Both downloads are $29 once.';
+ note.textContent=skip+(demo?'Download a complete sample free.':paid?'Prepare your updated project files.':'Prepare the files free before checkout. Both downloads are $29 once.');
  button('Prepare Excel and PDF',()=>task(async()=>{
   const rev=version;status('Preparing marked sheets…');
-  const pdf=await marked(doc,groups,pages),xlsx=workbook(groups,pages);
+  const kept=counted(groups),pdf=await marked(doc,kept,pages),xlsx=workbook(kept,pages);
   if(version===rev){files={pdf,xlsx};offer()}
  }));
 }
