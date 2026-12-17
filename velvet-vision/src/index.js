@@ -1,7 +1,8 @@
 // velvet-vision: the Worker behind The Velvet Desk photo tools.
 //   POST /scan    {tool, image, media_type, token?}  -> free preview + sealed full result (or the full result for members)
 //   POST /unlock  {sealed, session_id}               -> full result, once Stripe shows the $2 checkout was paid for this scan
-//   POST /member  {session_id} or {email}            -> member pass for the monthly plan (needs the SCANS KV binding)
+//   POST /member  {session_id}                       -> member pass for the monthly plan (needs the SCANS KV binding)
+//                 Only a completed Stripe checkout gives a pass; an email address alone never does.
 //   GET  /        health check
 // Secrets: ANTHROPIC_API_KEY, STRIPE_SECRET_KEY (restricted, read only), TOKEN_SECRET.
 // Photos go to the Anthropic API and are never stored here. Results are sealed (encrypted)
@@ -14,7 +15,8 @@ const MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_BODY = 7 * 1024 * 1024;
 const MAX_IMAGE_B64 = 5 * 1024 * 1024;     // Anthropic's per-image limit
 const SEAL_HOURS = 72;                     // how long a preview can still be unlocked
-const PASS_DAYS = 7;                       // member pass, then the browser checks Stripe again
+const PASS_DAYS = 400;                     // member pass; each scan still checks Stripe that the plan is active
+const PLAN_CACHE_MS = 10 * 60 * 1000;      // how long one instance trusts a plan check
 
 // Per-IP limits, kept in this Worker instance's memory: a speed bump against scripted abuse.
 // The Anthropic monthly spending limit is the hard ceiling.
@@ -77,19 +79,20 @@ export async function unseal(secret, sealed) {
   } catch { throw err(400, 'This preview could not be read. Please scan the photo again.'); }
 }
 
-// Member pass: "m.<customer>.<period>.<expires>.<signature>"
-export async function makePass(secret, customer, period, expires) {
-  const body = ['m', customer, period, expires].join('.');
+// Member pass: "m2.<customer>.<expires>.<signature>". It names the Stripe customer only;
+// whether the plan is still active, and which month it is in, is checked with Stripe on each scan.
+export async function makePass(secret, customer, expires) {
+  const body = ['m2', customer, expires].join('.');
   return body + '.' + await hmac(secret, body);
 }
 export async function readPass(secret, pass, now = Date.now()) {
-  const m = secret && typeof pass === 'string' && pass.match(/^m\.(cus_\w{1,64})\.(\d{4,12})\.(\d{10,15})\.([\w-]+)$/);
-  if (!m || Number(m[3]) < now) return null;
-  const expected = await hmac(secret, ['m', m[1], m[2], m[3]].join('.'));
-  if (expected.length !== m[4].length) return null;
+  const m = secret && typeof pass === 'string' && pass.match(/^m2\.(cus_\w{1,64})\.(\d{10,15})\.([\w-]+)$/);
+  if (!m || Number(m[2]) < now) return null;
+  const expected = await hmac(secret, ['m2', m[1], m[2]].join('.'));
+  if (expected.length !== m[3].length) return null;
   let diff = 0;
-  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ m[4].charCodeAt(i);
-  return diff === 0 ? {customer: m[1], period: m[2]} : null;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ m[3].charCodeAt(i);
+  return diff === 0 ? {customer: m[1]} : null;
 }
 
 async function readJson(request) {
@@ -121,20 +124,26 @@ function periodOf(sub) {
   const start = sub.items?.data?.[0]?.current_period_start || sub.current_period_start || Math.floor(Date.now() / 1000);
   return String(start);
 }
-export async function findPlan(env, {session_id, email}, fetchImpl = fetch) {
-  if (session_id) {
-    const s = await stripeGet(env, 'checkout/sessions/' + session_id + '?expand[]=subscription', fetchImpl);
-    if (!s || s.mode !== 'subscription' || s.status !== 'complete' || !s.customer) return null;
-    const sub = typeof s.subscription === 'object' ? s.subscription : await stripeGet(env, 'subscriptions/' + s.subscription, fetchImpl);
-    return isPlan(sub, env) ? {customer: s.customer, period: periodOf(sub)} : null;
-  }
-  const customers = await stripeGet(env, 'customers?limit=10&email=' + encodeURIComponent(email), fetchImpl);
-  for (const c of customers?.data || []) {
-    const subs = await stripeGet(env, 'subscriptions?status=all&limit=10&customer=' + encodeURIComponent(c.id), fetchImpl);
-    const sub = (subs?.data || []).find(x => isPlan(x, env));
-    if (sub) return {customer: c.id, period: periodOf(sub)};
-  }
-  return null;
+// From a completed checkout (the Stripe redirect after subscribing) to the plan it started.
+export async function findPlan(env, {session_id}, fetchImpl = fetch) {
+  if (!session_id) return null;
+  const s = await stripeGet(env, 'checkout/sessions/' + session_id + '?expand[]=subscription', fetchImpl);
+  if (!s || s.mode !== 'subscription' || s.status !== 'complete' || !s.customer) return null;
+  const sub = typeof s.subscription === 'object' ? s.subscription : await stripeGet(env, 'subscriptions/' + s.subscription, fetchImpl);
+  return isPlan(sub, env) ? {customer: s.customer, period: periodOf(sub)} : null;
+}
+
+// Is this customer's plan active right now, and which billing month is it in?
+const planCache = new Map();
+export function resetPlanCache() { planCache.clear(); }
+export async function activePlan(env, customer, fetchImpl = fetch, now = Date.now()) {
+  const hit = planCache.get(customer);
+  if (hit && hit.at > now - PLAN_CACHE_MS) return hit.plan;
+  const subs = await stripeGet(env, 'subscriptions?status=all&limit=20&customer=' + encodeURIComponent(customer), fetchImpl);
+  const sub = (subs?.data || []).find(x => isPlan(x, env));
+  const plan = sub ? {customer, period: periodOf(sub)} : null;
+  planCache.set(customer, {at: now, plan});
+  return plan;
 }
 
 // ---- the model call ----
@@ -171,9 +180,11 @@ export function preview(tool, r) {
 
 const newId = () => b64url(crypto.getRandomValues(new Uint8Array(12))).replace(/[^A-Za-z0-9]/g, 'x');
 
-async function memberUsed(env, pass) {
-  if (!env.SCANS) throw err(503, 'The monthly plan is not switched on yet.');
-  const key = 'scans:' + pass.customer + ':' + pass.period;
+async function memberUsed(env, pass, fetchImpl) {
+  if (!env.SCANS || !env.STRIPE_SECRET_KEY) throw err(503, 'The monthly plan is not switched on yet.');
+  const plan = await activePlan(env, pass.customer, fetchImpl);
+  if (!plan) throw err(402, "Your monthly plan isn't active. Renew it or pay for this scan.");
+  const key = 'scans:' + plan.customer + ':' + plan.period;
   const used = Number(await env.SCANS.get(key) || 0);
   if (used >= scanLimit(env)) throw err(402, 'You have used all ' + scanLimit(env) + ' scans this month. They reset when your plan renews.');
   return {key, used};
@@ -208,9 +219,9 @@ export default {
         if (typeof image !== 'string' || image.length < 100 || !/^[A-Za-z0-9+/=]+$/.test(image)) return fail(400, 'That photo could not be read.', origin);
         if (image.length > MAX_IMAGE_B64) return fail(413, 'That photo is too large. Try one under 5 MB.', origin);
         const pass = token ? await readPass(env.TOKEN_SECRET, token) : null;
-        if (token && !pass) return fail(401, 'Your member pass has expired. Check your plan again.', origin);
+        if (token && !pass) return fail(401, "Your member link isn't valid. Open it again, or email support with your Stripe receipt.", origin);
         if (rateLimited((pass ? 'm:' : 's:') + ip, pass ? LIMITS.member : LIMITS.scan)) return fail(429, 'Too many scans at once. Wait a minute and try again.', origin);
-        const usage = pass ? await memberUsed(env, pass) : null;
+        const usage = pass ? await memberUsed(env, pass, fetchImpl) : null;
         const result = await ask(env, tool, image, mediaType, deps.client);
         let left = null;
         if (usage) { // count only scans that came back with an answer
@@ -243,14 +254,13 @@ export default {
         if (!env.STRIPE_SECRET_KEY || !env.TOKEN_SECRET || !env.SCANS) return fail(503, 'The monthly plan is not switched on yet.', origin);
         if (rateLimited('p:' + ip, LIMITS.stripe)) return fail(429, 'Too many tries. Wait a minute and try again.', origin);
         const body = await readJson(request);
-        const sid = body.session_id ? sessionId(body.session_id) : null;
-        const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-        if (!sid && !(email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return fail(400, 'Enter the email you used at checkout.', origin);
-        const plan = await findPlan(env, sid ? {session_id: sid} : {email}, fetchImpl);
-        if (!plan) return fail(404, "We couldn't find an active monthly plan for that.", origin);
+        const sid = sessionId(body.session_id);
+        if (!sid) return fail(400, 'Open this page from the link Stripe gives you after subscribing.', origin);
+        const plan = await findPlan(env, {session_id: sid}, fetchImpl);
+        if (!plan) return fail(404, "We couldn't find an active monthly plan for that checkout.", origin);
         const expires = Date.now() + PASS_DAYS * 86400000;
         const used = Number(await env.SCANS.get('scans:' + plan.customer + ':' + plan.period) || 0);
-        return json({ok: true, token: await makePass(env.TOKEN_SECRET, plan.customer, plan.period, expires), expires, left: Math.max(0, scanLimit(env) - used)}, 200, origin);
+        return json({ok: true, token: await makePass(env.TOKEN_SECRET, plan.customer, expires), expires, left: Math.max(0, scanLimit(env) - used)}, 200, origin);
       }
       return fail(404, 'Not found.', origin);
     } catch (e) {

@@ -39,12 +39,32 @@ async function unlock() {
   say('We could not unlock it yet', (lastError?.message || 'Something went wrong.') + ' Your payment is safe. Try again in a moment.', {href: location.href, label: 'Try again'});
 }
 
+// The member link for another device carries the pass after #, which never reaches a server.
+function memberLink(token) { return location.origin + '/tools/photo/member/#pass=' + token; }
+function showLink(token) {
+  const box = document.createElement('p');
+  box.className = 'fine';
+  box.innerHTML = '<b>Use it on another phone or computer:</b> open this member link there. Keep it private, since anyone with it can use your scans.<br>';
+  const input = Object.assign(document.createElement('input'), {readOnly: true, value: memberLink(token)});
+  input.onfocus = () => input.select();
+  box.append(input);
+  $('next').after(box);
+}
+
 async function member() {
-  if (!/^cs_(live|test)_\w+$/.test(sid)) return say('No subscription found', 'This page opens after starting the monthly plan.', {href: '/products/#photo-tools', label: 'See the photo tools'});
+  const m = location.hash.match(/^#pass=(m2\.cus_\w{1,64}\.(\d{10,15})\.[\w-]+)$/);
+  if (m) {
+    history.replaceState(null, '', location.pathname);
+    saveMember({token: m[1], expires: Number(m[2]), left: null});
+    return say("You're on the monthly plan", 'This browser can now use your plan on every photo tool.', {href: back(), label: 'Start scanning'});
+  }
+  if (!/^cs_(live|test)_\w+$/.test(sid)) return say('No subscription found', 'This page opens after starting the monthly plan, or from your member link.', {href: '/products/#photo-tools', label: 'See the photo tools'});
   try {
     const data = await post('/member', {session_id: sid});
     saveMember(data);
+    history.replaceState(null, '', location.pathname);
     say("You're on the monthly plan", data.left + ' scans this month on every photo tool. Scan a photo to see the full result right away.', {href: back(), label: 'Start scanning'});
+    showLink(data.token);
   } catch (e) {
     say('We could not confirm the plan yet', e.message + ' If you were charged, wait a minute and try again, or email support with your receipt.', {href: location.href, label: 'Try again'});
   }

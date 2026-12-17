@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import worker, {rateLimited, resetLimits, makePass, readPass, seal, unseal, findPlan, preview} from '../src/index.js';
+import worker, {rateLimited, resetLimits, resetPlanCache, makePass, readPass, seal, unseal, findPlan, activePlan, preview} from '../src/index.js';
 import {TOOLS, SCHEMA} from '../src/tools.js';
 
 const ORIGIN = 'https://thevelvetdesk.org';
@@ -155,42 +155,61 @@ test('unlock returns the full result only for a paid $2 checkout tied to this sc
   assert.equal((await unlock('../customers')).status, 400);
 });
 
-test('monthly plan: checkout or email gives a pass; scans are counted to 100', async () => {
-  resetLimits();
+test('monthly plan: only a completed checkout gives a pass; an email alone gets nothing', async () => {
+  resetLimits(); resetPlanCache();
   const env = {...baseEnv(), PLAN_SCANS: '2'};
   const planSub = {status: 'active', items: {data: [{current_period_start: 1765000000, price: {unit_amount: 999, recurring: {interval: 'month'}}}]}};
   const otherSub = {status: 'active', items: {data: [{price: {unit_amount: 1000, recurring: {interval: 'month'}}}]}};
-  const f = stripe({cs_test_plansession12: {mode: 'subscription', status: 'complete', customer: 'cus_A1', subscription: planSub}},
-    {'customers?': {data: [{id: 'cus_B2'}]}, 'customer=cus_B2': {data: [otherSub, planSub]}});
+  const f = stripe({cs_test_plansession12: {mode: 'subscription', status: 'complete', customer: 'cus_A1', subscription: planSub},
+    cs_test_otherplan1234: {mode: 'subscription', status: 'complete', customer: 'cus_C3', subscription: otherSub}},
+    {'customer=cus_A1': {data: [otherSub, planSub]}});
   let r = await worker.fetch(post('/member', {session_id: 'cs_test_plansession12'}), env, {}, {fetch: f});
   assert.equal(r.status, 200);
   const {token, left} = await r.json();
   assert.equal(left, 2);
-  assert.deepEqual(await readPass(env.TOKEN_SECRET, token), {customer: 'cus_A1', period: '1765000000'});
-  r = await worker.fetch(post('/member', {email: 'Me@Example.com'}), env, {}, {fetch: f});
-  assert.equal(r.status, 200);
-  assert.ok(f.seen.some(([u]) => u.includes('email=me%40example.com')));
+  assert.deepEqual(await readPass(env.TOKEN_SECRET, token), {customer: 'cus_A1'});
+  // An email address is no longer accepted, and Stripe is never searched by email
+  const before = f.seen.length;
+  assert.equal((await worker.fetch(post('/member', {email: 'me@example.com'}), env, {}, {fetch: f})).status, 400);
+  assert.equal(f.seen.length, before);
+  assert.ok(!f.seen.some(([u]) => u.includes('email=')));
   // Another subscription on the same Stripe account (e.g. $10/mo) doesn't count
-  const g = stripe({}, {'customers?': {data: [{id: 'cus_C3'}]}, 'customer=cus_C3': {data: [otherSub]}});
-  assert.equal((await worker.fetch(post('/member', {email: 'x@y.co'}), env, {}, {fetch: g})).status, 404);
-  assert.equal(await findPlan(env, {email: 'x@y.co'}, g), null);
+  assert.equal((await worker.fetch(post('/member', {session_id: 'cs_test_otherplan1234'}), env, {}, {fetch: f})).status, 404);
   // Members get full results with no seal, counted against the plan
   const c = fakeClient([]);
-  const s1 = await (await worker.fetch(post('/scan', scanBody('outfit', {token})), env, {}, {client: c})).json();
+  const s1 = await (await worker.fetch(post('/scan', scanBody('outfit', {token})), env, {}, {client: c, fetch: f})).json();
   assert.equal(s1.full, true);
   assert.deepEqual(s1.result, answer);
   assert.equal(s1.left, 1);
+  assert.ok(env.SCANS.m.has('scans:cus_A1:1765000000'));
   // A failed scan isn't counted
-  await worker.fetch(post('/scan', scanBody('outfit', {token})), env, {}, {client: fakeClient([], reply('{bad'))});
-  const s2 = await (await worker.fetch(post('/scan', scanBody('outfit', {token})), env, {}, {client: c})).json();
+  await worker.fetch(post('/scan', scanBody('outfit', {token})), env, {}, {client: fakeClient([], reply('{bad')), fetch: f});
+  const s2 = await (await worker.fetch(post('/scan', scanBody('outfit', {token})), env, {}, {client: c, fetch: f})).json();
   assert.equal(s2.left, 0);
-  assert.equal((await worker.fetch(post('/scan', scanBody('outfit', {token})), env, {}, {client: c})).status, 402);
-  assert.equal((await worker.fetch(post('/scan', scanBody('outfit', {token: token.replace(/.$/, 'x')})), env, {}, {client: c})).status, 401);
+  assert.equal((await worker.fetch(post('/scan', scanBody('outfit', {token})), env, {}, {client: c, fetch: f})).status, 402);
+  assert.equal((await worker.fetch(post('/scan', scanBody('outfit', {token: token.replace(/.$/, 'x')})), env, {}, {client: c, fetch: f})).status, 401);
+});
+
+test('a cancelled plan stops working even with a valid pass', async () => {
+  resetLimits(); resetPlanCache();
+  const env = baseEnv();
+  const token = await makePass(env.TOKEN_SECRET, 'cus_Gone', Date.now() + 86400000);
+  const f = stripe({}, {'customer=cus_Gone': {data: [{status: 'canceled', items: {data: [{price: {unit_amount: 999, recurring: {interval: 'month'}}}]}}]}});
+  const calls = [];
+  const r = await worker.fetch(post('/scan', scanBody('resale', {token})), env, {}, {client: fakeClient(calls), fetch: f});
+  assert.equal(r.status, 402);
+  assert.equal(calls.length, 0, 'no model call for an inactive plan');
+  // Plan checks are cached briefly per customer
+  const g = stripe({}, {'customer=cus_P': {data: [{status: 'active', items: {data: [{current_period_start: 1, price: {unit_amount: 999, recurring: {interval: 'month'}}}]}}]}});
+  await activePlan(env, 'cus_P', g, 1000); await activePlan(env, 'cus_P', g, 2000);
+  assert.equal(g.seen.length, 1);
+  await activePlan(env, 'cus_P', g, 1000 + 11 * 60 * 1000);
+  assert.equal(g.seen.length, 2);
 });
 
 test('member passes are signed and expire', async () => {
   const now = Date.now();
-  const p = await makePass('s1', 'cus_X', '1765000000', now + 1000);
+  const p = await makePass('s1', 'cus_X', now + 1000);
   assert.ok(await readPass('s1', p, now));
   assert.equal(await readPass('s2', p, now), null);
   assert.equal(await readPass('s1', p, now + 2000), null);

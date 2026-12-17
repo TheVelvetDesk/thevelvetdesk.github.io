@@ -1,6 +1,6 @@
 // Shared code for The Velvet Desk photo tools.
 // Flow: pick a photo -> free preview (figures blurred) -> $2 unlock via Stripe, or monthly plan members see it all.
-import {WORKER_URL, SCAN_LINK, PLAN_LINK, SCAN_PRICE, PLAN_PRICE, PLAN_SCANS} from './config.mjs';
+import {WORKER_URL, SCAN_LINK, PLAN_LINK, SCAN_PRICE, PLAN_PRICE, PLAN_SCANS, LIVE} from './config.mjs';
 
 const $ = id => document.getElementById(id);
 const esc = x => String(x ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -25,6 +25,14 @@ export function memberPass() {
   const m = store.get(KEYS.member);
   if (m && m.token && m.expires > Date.now()) return m;
   return null;
+}
+// Before launch, a browser can be switched to test mode by opening any photo tool with #test-on (and back with #test-off).
+export function testMode() {
+  try {
+    if (location.hash === '#test-on') { localStorage.setItem('vd-photo-test', '1'); history.replaceState(null, '', location.pathname); }
+    if (location.hash === '#test-off') { localStorage.removeItem('vd-photo-test'); history.replaceState(null, '', location.pathname); }
+    return localStorage.getItem('vd-photo-test') === '1';
+  } catch { return false; }
 }
 export function saveMember(data) { store.set(KEYS.member, {token: data.token, expires: data.expires, left: data.left}); }
 
@@ -91,7 +99,8 @@ function renderPreview(p, cfg) {
 export function init(cfg) {
   const tool = document.body.dataset.photoTool, slug = document.body.dataset.slug;
   let photo = null, busy = false;
-  const live = Boolean(WORKER_URL);
+  const testing = !LIVE && testMode();
+  const live = Boolean(WORKER_URL) && (LIVE || testing);
   const setError = msg => { $('error').textContent = msg || ''; if (msg) $('error').scrollIntoView({block: 'nearest'}); };
   const setStage = (text, sample) => { $('stage').textContent = text; $('stage').className = sample ? 'sample' : ''; };
   const actions = html => { $('actions').innerHTML = html || ''; };
@@ -108,7 +117,7 @@ export function init(cfg) {
     if (!PLAN_LINK) return '';
     return '<div class="plan"><p><b>Scan often?</b> ' + esc(PLAN_SCANS) + ' scans a month on every photo tool for ' + esc(PLAN_PRICE) + '.</p>'
       + '<a class="cta" id="plan-buy" href="' + esc(PLAN_LINK) + '">Get the monthly plan</a>'
-      + '<form id="member-form"><input type="email" id="member-email" placeholder="Already a member? Your checkout email" autocomplete="email" required><button>Check</button></form></div>';
+      + '<p class="fine">Already a member? Open your member link on this device. Lost it? Email support with your Stripe receipt.</p></div>';
   }
 
   function showPreview(data) {
@@ -130,18 +139,6 @@ export function init(cfg) {
 
   function wireMember() {
     if ($('plan-buy')) $('plan-buy').onclick = () => store.set(KEYS.lastTool, slug);
-    if (!$('member-form')) return;
-    $('member-form').onsubmit = async e => {
-      e.preventDefault();
-      setError('');
-      const btn = $('member-form').querySelector('button');
-      btn.disabled = true; btn.textContent = 'Checking…';
-      try {
-        const data = await post('/member', {email: $('member-email').value});
-        saveMember(data);
-        actions('<p class="soon"><b>You\'re in.</b>' + esc(data.left) + ' scans left this month. Scan your photo again to see the full result.</p>');
-      } catch (err) { setError(err.message); btn.disabled = false; btn.textContent = 'Check'; }
-    };
   }
 
   function showFull(result, left) {
@@ -188,6 +185,10 @@ export function init(cfg) {
     $('go').disabled = true; $('go').textContent = 'Scan photo'; setStage('Result'); $('result').innerHTML = '<p class="tip">' + esc(cfg.empty) + '</p>'; actions(''); setError('');
   };
 
+  if (testing && live) {
+    $('soon').hidden = false;
+    $('soon').innerHTML = '<b>Test mode.</b>Only this browser can scan until launch. Open the page with #test-off to leave test mode.';
+  }
   if (!live) {
     $('soon').hidden = false;
     $('pick').disabled = true;
