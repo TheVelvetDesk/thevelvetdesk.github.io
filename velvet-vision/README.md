@@ -8,39 +8,38 @@ The site sends a resized photo and the tool name. The Worker adds the Anthropic 
 
 - Every scan gives a free **preview**: what the photo shows (for example "Pyrex mixing bowl set, good condition") with the prices and tips blurred. The preview costs the visitor nothing.
 - **$2 unlocks that scan.** The site sends the visitor to a Stripe Payment Link with the scan's ID attached. Stripe sends them back, and the Worker checks with Stripe that the checkout was paid, was at least $2, and belongs to that scan before it opens the result. The full result travels with the visitor's browser in sealed (encrypted) form, so the Worker keeps no database for single scans.
-- **$9.99 a month for 100 scans.** Members get full results right away. Scans are counted per member per billing month in Cloudflare KV. Members on another browser unlock with the email they paid with.
+- **$9.99 a month for 100 scans.** Members get full results right away. Scans are counted per member per billing month in Cloudflare KV. Only a completed Stripe checkout gives a member pass, never an email address alone. Each member scan checks with Stripe that the plan is still active. After subscribing, the member page shows a private member link for using the plan on another device; anyone who loses it emails support with their Stripe receipt.
 - A photo the tool can't use (blurry, wrong subject) is answered free, with what photo to take instead.
 
-## Set it up (one time)
+## Set it up
 
-1. **Anthropic:** at console.anthropic.com add billing, set a monthly spending limit (for example $50), and create an API key.
-2. **Cloudflare Worker:** in Workers & Pages, create a Worker named `velvet-vision` and connect it to the GitHub repo `TheVelvetDesk/thevelvetdesk.github.io`.
-   - Production branch: `main`. Root directory: `velvet-vision`
-   - Build command: leave empty. Deploy command: `npx wrangler deploy`
-3. **Cloudflare KV:** in Storage & Databases > KV, create a namespace named `velvet-vision-scans`. Send back its **ID** (not secret); it goes in `wrangler.toml`.
-4. **Stripe links:**
-   - $2 one-time Payment Link, product "Photo scan". After payment: **don't show confirmation page**, redirect to `https://thevelvetdesk.org/tools/photo/unlock/?session_id={CHECKOUT_SESSION_ID}`
-   - $9.99/month subscription Payment Link, product "Photo tools monthly, 100 scans". Redirect to `https://thevelvetdesk.org/tools/photo/member/?session_id={CHECKOUT_SESSION_ID}`
-5. **Stripe restricted key:** Developers > API keys > Create restricted key, with **Read** on Checkout Sessions, Customers and Subscriptions, nothing else.
-6. **Secrets** in the Worker (Settings > Variables and Secrets, type **Secret**):
-   - `ANTHROPIC_API_KEY`
-   - `STRIPE_SECRET_KEY` (the restricted key)
-   - `TOKEN_SECRET`: any long random string, 40+ characters
-7. **Send back:** the Worker's address (like `https://velvet-vision.<subdomain>.workers.dev`), the KV namespace ID, and both Stripe Payment Links. They go in `projects/the-velvet-desk/public/tools/photo/config.mjs` and `wrangler.toml`.
+Already done: the Worker `velvet-vision` exists, the `SCANS` KV namespace is bound, `TOKEN_SECRET` and `ANTHROPIC_API_KEY` are set, and both Stripe Payment Links exist. The KV ID, account ID and plan price ID are in `wrangler.toml`.
 
-Check it: open the Worker address. You should see `"scanning":true,"payments":true,"plan":true`.
+Still to do, without recreating anything that exists:
+
+1. **Deploy access for GitHub:** in Cloudflare, My Profile > API Tokens > Create Token, template **Edit Cloudflare Workers**, account: the Velvet Desk account. Copy the token and add it in GitHub at `TheVelvetDesk/thevelvetdesk.github.io` > Settings > Secrets and variables > Actions > New repository secret, named `CLOUDFLARE_API_TOKEN`. Then run the **Deploy the velvet-vision Worker** workflow from the Actions tab (Run workflow). Every later change to this folder deploys by itself.
+   - Not with Cloudflare's own "connect to GitHub" builds as well, or two systems would deploy the same Worker.
+2. **Stripe restricted key:** Developers > API keys > Create restricted key, named `velvet-vision`, with **Read** on **Checkout Sessions** and **Subscriptions**, everything else None. Add it to the Worker in Cloudflare (Workers & Pages > velvet-vision > Settings > Variables and Secrets > Add, type **Secret**) as `STRIPE_SECRET_KEY`.
+3. **Stripe redirects:** on each Payment Link, After payment > don't show confirmation page, redirect to:
+   - $2 link: `https://thevelvetdesk.org/tools/photo/unlock/?session_id={CHECKOUT_SESSION_ID}`
+   - $9.99/month link: `https://thevelvetdesk.org/tools/photo/member/?session_id={CHECKOUT_SESSION_ID}`
+4. **Anthropic billing:** credits in place, with a monthly spending limit.
+
+Check it: open the Worker address. You should see `"scanning":true,"payments":true,"plan":true`, not Hello World.
+
+Then test before launch: open any photo tool with `#test-on` at the end of its address. That browser can scan while everyone else still sees "launching soon". When scanning, a $2 unlock and the monthly plan all work, set `LIVE = true` in `projects/the-velvet-desk/public/tools/photo/config.mjs`.
 
 ## Settings
 
 | Name | Kind | What it does |
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Secret | Required. |
-| `STRIPE_SECRET_KEY` | Secret | Required for payments. Read-only restricted key. |
-| `TOKEN_SECRET` | Secret | Required. Seals previews and signs member passes. Changing it voids unpaid previews and member passes. |
+| `STRIPE_SECRET_KEY` | Secret | Required for payments. Restricted key with Read on Checkout Sessions and Subscriptions. |
+| `TOKEN_SECRET` | Secret | Required. Seals previews and signs member passes. Changing it voids unpaid previews and member links. |
 | `SCANS` | KV binding | Required for the monthly plan. |
 | `MODEL` | Variable | Optional. Model for every tool, e.g. `claude-haiku-5-5` to cut cost. Default `claude-sonnet-5-5`. |
 | `SCAN_AMOUNT_CENTS` | Variable | Optional. Smallest checkout that unlocks a scan. Default 200. |
-| `PLAN_AMOUNT_CENTS` / `PLAN_PRICE_ID` | Variable | Optional. Which subscription counts as the plan. Default: any $9.99 monthly price. |
+| `PLAN_PRICE_ID` | Variable | Set in `wrangler.toml`. Only this Stripe price counts as the monthly plan. |
 | `PLAN_SCANS` | Variable | Optional. Scans per month on the plan. Default 100. |
 | `ALLOWED_ORIGINS` | Variable | Optional. Extra sites allowed to call the Worker. |
 
