@@ -22,3 +22,11 @@ PLAN_PRICE_ID = "price_1UnTAV85dWAjSsrAB6zIxgDo"
 [[kv_namespaces]]
 binding = "SCANS"
 id = "fe3e00bb41424786bce984af45ec0b07"
+
+[[durable_objects.bindings]]
+name = "LEDGER"
+class_name = "LedgerQuota"
+
+[[migrations]]
+tag = "ledger-v1"
+new_sqlite_classes = ["LedgerQuota"]

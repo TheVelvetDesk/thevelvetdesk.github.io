@@ -211,6 +211,29 @@ export default {
     const ip = request.headers.get('cf-connecting-ip') || 'unknown';
 
     try {
+      if (url.pathname === '/ledger') {
+        if (rateLimited('ledger:'+ip, LIMITS.stripe)) return fail(429,'Retry later',origin);
+        const {session,statement} = await readJson(request);
+        if (!sessionId(session) || !session.startsWith('cs_live_')) return fail(400,'Invalid receipt',origin);
+        const s = await stripeGet(env,'checkout/sessions/'+session,fetchImpl);
+        const [key,first] = (s?.client_reference_id || '').split('_');
+        const deny = () => fail(403,'Check your Ledgerpath receipt or subscription.',origin);
+        if (!/^[a-f0-9]{64}$/.test(first) || !s?.livemode || s.status!=='complete' || s.payment_status!=='paid' || s.currency!=='usd' || !/^[a-f0-9]{64}$/.test(key)) return deny();
+        if (s.mode==='payment' && s.payment_link==='plink_1UnpkS85dWAjSsrAMGEfX9cK' && s.amount_total===900)
+          return json({paid:true,key},200,origin);
+        if (s.mode!=='subscription'||s.payment_link!=='plink_1UnpkV85dWAjSsrALhgQgref'||s.amount_total!==2900||!s.subscription) return deny();
+        const sub=await stripeGet(env,'subscriptions/'+s.subscription,fetchImpl);
+        const item=sub?.items?.data?.[0];
+        const start=item?.current_period_start ?? sub?.current_period_start;
+        const end=item?.current_period_end ?? sub?.current_period_end;
+        const now=Date.now()/1000;
+        if (sub?.status!=='active'||item?.price?.id!=='price_1UnpkK85dWAjSsrANQl7ptIE'||!(start<=now && now<end)) return deny();
+        if (statement!==undefined && !/^[a-f0-9]{64}$/.test(statement)) return deny();
+        const quota=env.LEDGER.get(env.LEDGER.idFromName(s.subscription+':'+start));
+        const count=await quota.fetch('https://quota/',{method:'POST',body:JSON.stringify({key:s.created>=start-86400?first:null,statement})});
+        if (!count.ok) return fail(409,'All 30 statements used this month.',origin);
+        return json({paid:true,key,member:true,left:await count.json()},200,origin);
+      }
       if (url.pathname === '/scan') {
         if (!env.ANTHROPIC_API_KEY || !env.TOKEN_SECRET) return fail(503, 'Photo scanning is not switched on yet.', origin);
         const {tool, image, media_type: mediaType, token} = await readJson(request);
@@ -272,3 +295,17 @@ export default {
     }
   }
 };
+
+export class LedgerQuota {
+  constructor(ctx){ this.storage=ctx.storage }
+  async fetch(request){
+    const {key,statement}=await request.json();
+    const ids=await this.storage.get('ids') || (key?[key]:[]);
+    if(statement && !ids.includes(statement)){
+      if(ids.length>=30) return new Response(null,{status:409});
+      ids.push(statement);
+      await this.storage.put('ids',ids);
+    }
+    return Response.json(30-ids.length);
+  }
+}
