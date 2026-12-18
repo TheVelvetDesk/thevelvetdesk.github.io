@@ -17,7 +17,7 @@
 - [Coat & Co.](https://thevelvetdesk.org/tools/painting-estimate-calculator/): Price wall painting from room sizes, with coats, coverage, labor speed and markup, and print a proposal with your business name. Add ceilings as a measured area. Trim, doors and cabinets are not priced. Price: Free preview · $29 once.
 - [Sweepquote](https://thevelvetdesk.org/tools/cleaning-estimate/): Price a first deep clean and recurring visits by crew time or square footage, with labor, travel, add-ons and margin. Print a client-ready quote. Price: Free · Pro $29 once.
 - [Podcast Sync](https://thevelvetdesk.org/tools/podcast-sync/): Line up two recordings of the same conversation. The tool measures the start offset and steady drift, and you hear an aligned preview before you pay. Price: Free preview · $9 per episode.
-- [Ledgerpath](https://thevelvetdesk.org/tools/bank-statement-to-excel/): Review transactions from a text-based PDF statement, balance them against the opening and closing amounts, then export Excel and a QuickBooks CSV. Price: Free beta · no card required.
+- [Ledgerpath](https://thevelvetdesk.org/tools/bank-statement-to-excel/): Review transactions from a text-based PDF statement, balance them against the opening and closing amounts, then export Excel and a QuickBooks CSV. Price: Free preview · $9 per statement or $29/month for 30.
 - [Weekform](https://thevelvetdesk.org/tools/wh-347-certified-payroll/): Build an unsigned weekly certified payroll draft on the official Department of Labor WH-347 form. The certifying official reviews and signs it. Price: Free beta · no card required.
 
 ## Guides
@@ -44,14 +44,14 @@
 - [How to price a house cleaning job](https://thevelvetdesk.org/guides/how-to-price-a-house-cleaning-job/): Price a cleaning job from worker-hours, pay, supplies and the margin you want to keep. Free calculator and printable quote template.
 - [How to quote a deep clean](https://thevelvetdesk.org/guides/how-to-quote-a-deep-clean/): Quote a first deep clean without underpricing: extra time, add-ons and a recurring price after. Free calculator and quote template.
 - [Fix audio drift between two podcast tracks](https://thevelvetdesk.org/guides/fix-audio-drift-between-podcast-tracks/): Why separate recorders drift out of sync and how to line them up again. Check the offset and drift free, then download aligned WAVs.
-- [Convert a bank statement PDF to Excel](https://thevelvetdesk.org/guides/convert-bank-statement-pdf-to-excel/): Turn a text-based bank statement PDF into Excel and a QuickBooks CSV, balanced against the statement. Free beta, no card required.
+- [Convert a bank statement PDF to Excel](https://thevelvetdesk.org/guides/convert-bank-statement-pdf-to-excel/): Turn a text-based bank statement PDF into Excel and a QuickBooks CSV, balanced against the statement. Free preview. Exports from $9.
 - [How to fill out form WH-347](https://thevelvetdesk.org/guides/how-to-fill-out-wh-347/): A plain guide to the WH-347 certified payroll form and a free builder that drafts it from your weekly hours. The official signs it.
 
 ## Comparisons
 
 - [A PlanSwift alternative for quick counts](https://thevelvetdesk.org/alternatives/planswift-alternative/): Need counts from PDF plans without an annual license? Compare PlanSwift with browser-based takeoff counters priced per project.
 - [A Bluebeam alternative for overlays and counts](https://thevelvetdesk.org/alternatives/bluebeam-alternative/): Compare Bluebeam Revu plans with pay-per-use tools for overlaying drawing revisions and counting symbols on PDF plans.
-- [A DocuClipper alternative for simple statements](https://thevelvetdesk.org/alternatives/docuclipper-alternative/): Compare DocuClipper with Ledgerpath, a free beta that turns simple text-based bank statement PDFs into Excel and a QuickBooks CSV.
+- [A DocuClipper alternative for simple statements](https://thevelvetdesk.org/alternatives/docuclipper-alternative/): Compare DocuClipper with Ledgerpath, a converter that turns simple text-based bank statement PDFs into Excel and a QuickBooks CSV.
 - [A Draftable alternative for drawings](https://thevelvetdesk.org/alternatives/draftable-alternative-for-drawings/): Draftable compares documents. Blueprint Compare overlays construction drawings to show added and removed lines. Compare price and fit.
 - [A meez alternative for recipe costing](https://thevelvetdesk.org/alternatives/meez-alternative-for-recipe-costing/): Compare meez with Platewise, a one-time $19 recipe cost and menu price calculator. Free preview and free food cost spreadsheet.
 - [A PaintScout alternative for painting estimates](https://thevelvetdesk.org/alternatives/paintscout-alternative/): Compare PaintScout with Coat & Co., a one-time $29 painting estimate calculator that prints client proposals. Free preview.

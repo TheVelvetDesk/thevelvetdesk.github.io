@@ -26,6 +26,7 @@
 <ul>
 <li><strong>Messages you send us.</strong> The contact and workshop forms send us your email address, your message and any details you type, so we can reply.</li>
 <li><strong>Payments.</strong> Stripe takes your payment. We receive your name, email, what you bought and whether it was paid. We never see your full card number.</li>
+<li><strong>Ledgerpath.</strong> Stripe receives a random recovery key and a fingerprint of the export at checkout. Cloudflare checks the payment and stores fingerprints for monthly usage counts. The statement and encrypted recovery file stay on your device. Keep your return link private.</li>
 <li><strong>Purchase checks.</strong> To unlock a paid download, a tool sends our server a fingerprint of your file and your Stripe checkout reference. A fingerprint is a short code calculated from the file. The file itself is not sent.</li>
 <li><strong>Invoice Auditor.</strong> This tool sends quantities, prices, amounts and stand-in IDs to our server to build your report. Vendor names, document numbers and item labels stay in your browser.</li>
 <li><strong>Photo tools.</strong> When you scan a photo, it is shrunk in your browser and sent through our server to Anthropic, an AI service, which reads it and returns your result. We don't store your photo or the result. Anthropic handles it under its own commercial terms and doesn't use it to train its models.</li>
